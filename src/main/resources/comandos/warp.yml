@@ -1,0 +1,80 @@
+# /warp, /warp list, /setwarp e /delwarp. Cada warp é um arquivo em plugins/Essentials/warps.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# Permissão "" = todos podem usar.
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+# Se o jogador sair do lugar enquanto espera o "Tempo" da warp, o teleporte é cancelado.
+cancelar-ao-mover: true
+
+# Como o /setwarp grava uma warp nova; depois edite o arquivo dela em warps/<nome>.yml.
+#   Permission: "" = todos podem usar. {warp} = nome da warp.
+#   Chat, Title, Actionbar: "" não mostra. Aceitam & ou §, {warp}, {jogador} e %placeholders%.
+#   Sound: ex. ENTITY_ENDERMAN_TELEPORT, ou NONE.  Particula: ex. PORTAL, ou NONE.
+#   Tempo: segundos de espera antes de teleportar (0 = na hora).
+modelo:
+  Permission: "essentials.warp.{warp}"
+  Chat: "&aVocê foi teleportado para a warp {warp}"
+  Title: "&aVocê foi teleportado"
+  Actionbar: "&aVocê foi teleportado"
+  Sound: "NONE"
+  Particula: "NONE"
+  Tempo: 0
+
+# /warp <nome>
+warp:
+  ativado: true
+  comando: warp
+  aliases: [irwarp]
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    uso: "&cUtilize: /{comando} <nome>"
+    nao-encontrada: "&cA warp {warp} não existe."
+    sem-permissao-warp: "&cVocê não tem permissão para a warp {warp}."
+    mundo-indisponivel: "&cO mundo da warp {warp} não está carregado."
+    aguarde: "&eTeleportando em {tempo} segundos, não se mova."
+    cancelado: "&cTeleporte cancelado, você se moveu."
+
+# /warp list  (depende do /warp estar ativado)
+list:
+  ativado: true
+  # Palavra digitada depois do /warp.
+  comando: list
+  aliases: [lista]
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para ver as warps."
+    lista: "&eWarps: &f{warps}"
+    vazia: "&cNenhuma warp foi criada ainda."
+
+# /setwarp <nome>  cria a warp onde você está; se o nome já existe, ela muda de lugar.
+setwarp:
+  ativado: true
+  comando: setwarp
+  aliases: [criarwarp]
+  permissoes:
+    usar: essentials.setwarp
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    uso: "&cUtilize: /{comando} <nome>"
+    nome-invalido: "&cNome inválido. Use letras, números, - ou _ (até 32)."
+    definida: "&aWarp {warp} definida na sua posição."
+    erro: "&cNão foi possível salvar a warp {warp}. Veja o console."
+
+# /delwarp <nome>  apaga a warp. Também funciona no console.
+delwarp:
+  ativado: true
+  comando: delwarp
+  aliases: [deletarwarp]
+  permissoes:
+    usar: essentials.delwarp
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    uso: "&cUtilize: /{comando} <nome>"
+    nao-encontrada: "&cA warp {warp} não existe."
+    removida: "&aWarp {warp} apagada."

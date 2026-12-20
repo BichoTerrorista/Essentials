@@ -1,0 +1,28 @@
+# /vanish - fica invisível para os outros jogadores.
+# No vanish: some do tab, da contagem e da lista do servidor, não quebra, não coloca, não coleta,
+# não interage, não ataca e não gera mensagem de entrada, saída, morte ou conquista.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: vanish
+aliases: [v]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: essentials.vanish
+  # Quem continua enxergando quem está no vanish. Por padrão ninguém tem, nem OP. "" = ninguém.
+  outros: essentials.vanish.ver
+
+# Impede falar no chat enquanto estiver no vanish, para não se entregar.
+bloquear-chat: true
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  ativado: "&aVocê entrou no vanish."
+  desativado: "&cVocê saiu do vanish."
+  # Fica na action bar enquanto estiver no vanish. {outros} = demais jogadores no vanish.
+  barra: "&cVocê está invisível (vanish). &7Outros no vanish: {outros}"
+  chat-bloqueado: "&cVocê está no vanish. Saia para falar no chat."

@@ -1,0 +1,50 @@
+# /compactar - compacta os itens do inventário em blocos.
+# Itens renomeados, encantados ou alterados de qualquer forma não são consumidos.
+# Itens banidos e crafts bloqueados do config.yml também valem aqui.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: compactar
+aliases: [condensar]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: essentials.compactar
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  compactado: "&aItens compactados."
+  nada: "&cVocê não tem itens suficientes para compactar."
+
+Opcoes:
+  # Sistema de compactação (/compactar)
+  # Formato: 'ITEM:QTD_NECESSARIA->RESULTADO:QTD_GERADA'
+  # Exemplo: 9 carvões geram 1 bloco de carvão
+  compactar:
+  - 'COAL:9->COAL_BLOCK:1'
+  - 'IRON_INGOT:9->IRON_BLOCK:1'
+  - 'GOLD_INGOT:9->GOLD_BLOCK:1'
+  - 'DIAMOND:9->DIAMOND_BLOCK:1'
+  - 'EMERALD:9->EMERALD_BLOCK:1'
+  - 'LAPIS_LAZULI:9->LAPIS_BLOCK:1'
+  - 'GOLD_NUGGET:9->GOLD_INGOT:1'
+  - 'MELON_SLICE:9->MELON:1'
+  - 'COPPER_INGOT:9->COPPER_BLOCK:1'
+  - 'REDSTONE:9->REDSTONE_BLOCK:1'
+  - 'SLIME_BALL:9->SLIME_BLOCK:1'
+  - 'BONE:9->BONE_BLOCK:1'
+  - 'NETHER_WART:9->NETHER_WART_BLOCK:1'
+  - 'DRIED_KELP:9->DRIED_KELP_BLOCK:1'
+  - 'ICE:9->PACKED_ICE:1'
+  - 'PACKED_ICE:9->BLUE_ICE:1'
+  - 'RAW_IRON:9->RAW_IRON_BLOCK:1'
+  - 'RAW_COPPER:9->RAW_COPPER_BLOCK:1'
+  - 'RAW_GOLD:9->RAW_GOLD_BLOCK:1'
+  - 'BAMBOO:9->BAMBOO_BLOCK:1'
+  - 'RESIN_CLUMP:9->RESIN_BLOCK:1'
+  - 'HONEYCOMB:4->HONEYCOMB_BLOCK:1'
+  - 'AMETHYST_SHARD:4->AMETHYST_BLOCK:1'
+  - 'MAGMA_CREAM:4->MAGMA_BLOCK:1'

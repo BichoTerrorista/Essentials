@@ -1,0 +1,20 @@
+name: Essentials
+version: '${version}'
+main: essentials.Essentials
+description: '${description}'
+api-version: '${apiVersion}'
+authors: [ drakogamercraft ]
+folia-supported: true
+softdepend: [ PlaceholderAPI, Vault, WorldGuard, LuckPerms ]
+# The connection pool of the database; the server downloads it on the first start.
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+
+permissions:
+  # Declared only so that not even operators have it unless it is given to them.
+  essentials.vanish.ver:
+    default: false
+
+# Commands are registered with Paper's Brigadier API, and command names and permission nodes
+# come from plugins/Essentials/comandos/*.yml, so neither is declared here. A node that is not
+# declared is granted to operators only, which is the default these commands need.

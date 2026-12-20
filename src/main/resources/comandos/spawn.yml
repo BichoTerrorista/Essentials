@@ -1,0 +1,18 @@
+# /spawn - teleporta para o spawn definido com /setspawn.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: spawn
+aliases: [inicio]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: ""
+
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  spawn-nao-definido: "&cO spawn ainda não foi definido."
+  teleportado: "&eVocê foi teleportado para o spawn."

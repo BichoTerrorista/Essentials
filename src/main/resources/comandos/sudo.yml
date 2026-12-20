@@ -1,0 +1,16 @@
+# /sudo <jogador> <mensagem ou /comando> - força o jogador a falar ou a executar um comando.
+# Ex.: /sudo Nick oi   |   /sudo Nick /kit
+# Quem não é OP não consegue usar em OPs nem em quem tem "essentials.sudo.isento".
+# Mensagem "" = não envia. Permissão "" = todos.
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+comando: "sudo"
+aliases: [forcar]
+ativado: true
+permissoes:
+  usar: "essentials.sudo"
+mensagens:
+  uso: "&cUse: /{comando} <jogador> <mensagem ou /comando>"
+  sem-permissao: "&cVocê não tem permissão."
+  jogador-offline: "&cO jogador {player} não está online."
+  protegido: "&cVocê não pode usar isso em {player}."
+  executado: "&aVocê forçou &f{player} &aa executar: &f{acao}"

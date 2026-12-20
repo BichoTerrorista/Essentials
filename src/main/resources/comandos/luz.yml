@@ -1,0 +1,18 @@
+# /luz - liga e desliga a visão noturna infinita.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: luz
+aliases: [visaonoturna, nv]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: ""
+
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  ativada: "&aLuz ativada."
+  desativada: "&cLuz desativada."

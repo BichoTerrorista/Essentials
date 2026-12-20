@@ -1,0 +1,123 @@
+# Kits: /kit, /verkit, /createkit, /editarkit e /delkit.
+#
+# /createkit <nome> <display> <tempo>
+#   tempo = espera para pegar de novo: s = segundos, min = minutos, h = horas,
+#   d = dias, m = meses (30 dias). Pode juntar: 1d12h. Só número = segundos. 0 = sem espera.
+#   Exemplo: /createkit vip &6Kit VIP 1d
+# /editarkit items <nome>              abre o menu dos itens (salva ao fechar)
+# /editarkit display <nome> <display>
+# /editarkit delay <nome> <tempo>
+#
+# Cada kit é um arquivo na pasta kits (kits/nomedokit.yml):
+#   Name: nome do kit (o que vale é o nome do arquivo)
+#   Display: nome com cores
+#   Permission: permissão para pegar ("" = todos)
+#   Delay: segundos de espera (ou 1d, 12h...)
+#   Items: os itens, um por linha (use /editarkit items)
+#   Criado: preenchido pelo plugin ao criar o kit; não altere.
+# Depois de editar um arquivo na mão, use /essentials reload.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: kit
+aliases: [kits]
+
+permissoes:
+  # "" = todos podem usar o comando; cada kit ainda exige a permissão dele, abaixo.
+  usar: ""
+
+# Permissão gravada nos kits novos ({kit} = nome do kit; "" = todos). Depois de criado,
+# o que vale é o "Permission" do arquivo do kit.
+permissao-por-kit: "essentials.kit.{kit}"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  uso: "&cUse: /{comando} <kit>"
+  disponiveis: "&aKits disponíveis: &f{kits}"
+  nao-encontrado: "&cO kit {nome} não existe."
+  sem-permissao-kit: "&cVocê não tem permissão para pegar o kit {kit}&c."
+  vazio: "&cEsse kit ainda não tem itens."
+  sem-espaco: "&cEsvazie o inventário para receber o kit."
+  aguarde: "&cVocê só pode pegar o kit {kit}&c novamente em &f{tempo}&c."
+  # {nome} = nome do kit, {kit} = display.
+  recebido: "&aKit '{nome}' recebido com sucesso!"
+
+# Como o tempo restante é escrito.
+tempo:
+  mes: "mês"
+  meses: "meses"
+  dia: "dia"
+  dias: "dias"
+  hora: "hora"
+  horas: "horas"
+  minuto: "minuto"
+  minutos: "minutos"
+  segundo: "segundo"
+  segundos: "segundos"
+
+verkit:
+  ativado: true
+  comando: verkit
+  aliases: [previewkit]
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    uso: "&cUse: /{comando} <kit>"
+    nao-encontrado: "&cO kit {nome} não existe."
+    titulo: "Kit: {kit}"
+
+createkit:
+  ativado: true
+  comando: createkit
+  aliases: [criarkit]
+  permissoes:
+    usar: essentials.createkit
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    uso: "&cUse: /{comando} <kit> <display> <tempo>"
+    nome-invalido: "&cUse só letras, números, _ e - no nome do kit (até 32)."
+    tempo-invalido: "&cTempo inválido. Exemplos: 30s, 5min, 2h, 1d, 1m."
+    ja-existe: "&cJá existe um kit com esse nome."
+    criado: "&aKit criado com sucesso."
+
+editarkit:
+  ativado: true
+  comando: editarkit
+  aliases: [kitedit]
+  permissoes:
+    usar: essentials.editarkit
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    ajuda-titulo: "&8&m          &r &6&lEditar kit &8&m          "
+    ajuda-items: " &e/{comando} items <kit> &8» &7Abre o menu para editar os itens."
+    ajuda-display: " &e/{comando} display <kit> <nome> &8» &7Muda o nome que aparece do kit."
+    ajuda-delay: " &e/{comando} delay <kit> <tempo> &8» &7Muda a espera para pegar de novo (30s, 5min, 2h, 1d, 1m)."
+    nao-encontrado: "&cNão existe nenhum kit chamado &f{nome}&c. Veja a lista em &e/kit&c."
+    tempo-invalido: "&cTempo inválido. Use número + letra, como &f30s&c, &f5min&c, &f2h&c, &f1d&c ou &f1m&c."
+    ja-editando: "&cOutra pessoa já está editando os itens do kit {kit}&c. Tente de novo quando ela terminar."
+    titulo: "Itens do kit: {kit}"
+    # {kit} = nome do kit com cores, {nome} = nome do arquivo.
+    itens: "&aPronto! Os itens do kit {kit}&a foram salvos."
+    # {valor} = o novo nome, como foi digitado.
+    display: "&aPronto! O kit &f{nome}&a agora aparece como {kit}&a."
+    # {valor} = o novo tempo, como foi digitado.
+    delay: "&aPronto! O kit {kit}&a agora pode ser pego de novo a cada &f{valor}&a."
+    apagado: "&cO kit {kit}&c foi apagado enquanto você editava. Os itens voltaram para o seu inventário."
+
+delkit:
+  ativado: true
+  comando: delkit
+  aliases: [deletarkit]
+  permissoes:
+    usar: essentials.delkit
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    uso: "&cUse: /{comando} <kit>"
+    nao-encontrado: "&cO kit {nome} não existe."
+    deletado: "&aKit deletado com sucesso."

@@ -1,0 +1,7 @@
+{
+  "id": "essentials",
+  "name": "Essentials",
+  "version": "${version}",
+  "authors": ["drakogamercraft"],
+  "main": "essentials.velocity.EssentialsVelocity"
+}

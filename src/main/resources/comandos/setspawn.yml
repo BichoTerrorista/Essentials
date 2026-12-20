@@ -1,0 +1,17 @@
+# /setspawn - o spawn passa a ser onde você está, olhando para onde você olha.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: setspawn
+aliases: [definirspawn]
+
+permissoes:
+  # "" = todos podem usar (não recomendado neste comando).
+  usar: essentials.setspawn
+
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  spawn-definido: "&aSpawn definido na sua posição."

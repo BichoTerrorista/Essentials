@@ -1,0 +1,46 @@
+# /tp e /tphere - comandos administrativos de teleporte.
+# Para seletores (@a, @p...) use o comando do jogo: /minecraft:tp
+# Ninguém consegue se teleportar para si mesmo, nem pelo comando do jogo.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+# /tp <jogador>             vai até o jogador
+# /tp <jogador> <destino>   leva um jogador até outro
+# /tp <x> <y> <z>           vai até as coordenadas (para usar ~, /minecraft:tp)
+# /tp <jogador> <x> <y> <z> leva um jogador até as coordenadas
+tp:
+  ativado: true
+  comando: tp
+  aliases: [teleportar]
+  permissoes:
+    usar: essentials.tp
+    # Levar um jogador até outro (exige também a permissão "usar").
+    outros: essentials.tp.outros
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    uso: "&cUtilize: /{comando} <jogador> [destino] ou /{comando} [jogador] <x> <y> <z>"
+    voce-mesmo: "&cVocê não pode se teleportar para si mesmo."
+    teleportado-coordenadas: "&eVocê foi teleportado para {x} {y} {z}."
+    teleportado-outro-coordenadas: "&e{player} foi teleportado para {x} {y} {z}."
+    jogador-offline: "&cO jogador {player} não está online."
+    teleportado: "&eVocê foi teleportado até {player}."
+    teleportado-outro: "&e{player} foi teleportado até {destino}."
+
+# /tphere <jogador>         traz o jogador até você
+tphere:
+  ativado: true
+  comando: tphere
+  aliases: [puxar, s]
+  permissoes:
+    usar: essentials.tphere
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    uso: "&cUtilize: /{comando} <jogador>"
+    jogador-offline: "&cO jogador {player} não está online."
+    voce-mesmo: "&cVocê não pode puxar a si mesmo."
+    puxado: "&eVocê puxou {player} até você."
+    # Enviada para quem foi puxado.
+    foi-puxado: "&eVocê foi puxado por {player}."

@@ -1,0 +1,28 @@
+# /derreter - derrete os itens do inventário que podem ir na fornalha.
+# Ferramentas, armaduras e itens renomeados ou encantados nunca são derretidos.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: [nome1, nome2]. [] = nenhum.
+
+ativado: true
+comando: derreter
+aliases: [fundir]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: essentials.derreter
+
+# true = precisa ter carvão (ou carvão vegetal) no inventário, que é consumido.
+# false = derrete de graça.
+precisa-carvao: true
+# Quantos itens cada carvão derrete (só com precisa-carvao: true).
+itens-por-carvao: 8
+# Itens que o comando nunca derrete, ex.: ['COBBLESTONE', 'OAK_LOG']
+ignorar: []
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  derretido: "&a{quantidade} itens derretidos."
+  sem-carvao: "&cVocê precisa de carvão para derreter."
+  nada: "&cVocê não tem itens para derreter."
