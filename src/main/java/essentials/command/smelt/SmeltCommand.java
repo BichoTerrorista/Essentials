@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
 import essentials.config.GeneralSettings;
+import essentials.config.Language;
 import essentials.config.RuleSettings;
 import essentials.inventory.Inventories;
 import essentials.message.MessageStyle;
@@ -47,7 +48,7 @@ public final class SmeltCommand extends FeatureCommand {
         Options loaded = new Options(
                 yaml.getBoolean("precisa-carvao"),
                 Math.max(1, yaml.getInt("itens-por-carvao")),
-                RuleSettings.materials(yaml.getStringList("ignorar"), "comandos/derreter.yml ignorar",
+                RuleSettings.materials(yaml.getStringList("ignorar"), Language.of("comandos/derreter.yml, ignorar", "commands/smelt.yml, ignored"),
                         this.plugin.getSLF4JLogger()));
         return () -> {
             this.options = loaded;
@@ -57,7 +58,7 @@ public final class SmeltCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Smelt your items";
+        return Language.of("Derrete os seus itens", "Smelt your items");
     }
 
     @Override

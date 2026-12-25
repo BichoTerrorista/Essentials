@@ -1,0 +1,14 @@
+# Textos que vinham com o plugin e mudaram: quem ainda os tem recebe os atuais; os escritos pelo servidor ficam.
+editarkit:
+  mensagens:
+    ajuda-titulo: "&8&m          &r &6&lEditar kit &8&m          "
+    ajuda-itens: " &e/{comando} itens <kit> &8» &7Abre o menu para editar os itens."
+    ajuda-nome: " &e/{comando} nome <kit> <nome> &8» &7Muda o nome que aparece do kit."
+    ajuda-espera: " &e/{comando} espera <kit> <tempo> &8» &7Muda a espera para pegar de novo (30s, 5min, 2h, 1d, 1m)."
+    nao-encontrado: "&cNão existe nenhum kit chamado &f{nome}&c. Veja a lista em &e/kit&c."
+    tempo-invalido: "&cTempo inválido. Use número + letra, como &f30s&c, &f5min&c, &f2h&c, &f1d&c ou &f1m&c."
+    ja-editando: "&cOutra pessoa já está editando os itens do kit {kit}&c. Tente de novo quando ela terminar."
+    itens: "&aPronto! Os itens do kit {kit}&a foram salvos."
+    nome-alterado: "&aPronto! O kit &f{nome}&a agora aparece como {kit}&a."
+    espera-alterada: "&aPronto! O kit {kit}&a agora pode ser pego de novo a cada &f{valor}&a."
+    apagado: "&cO kit {kit}&c foi apagado enquanto você editava. Os itens voltaram para o seu inventário."

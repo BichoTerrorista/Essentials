@@ -1,0 +1,28 @@
+# /smelt - smelts the items in the inventory that can go in a furnace.
+# Tools, armor and renamed or enchanted items are never smelted.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "smelt"
+aliases: ["derreter"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.derreter"
+
+# true = needs coal (or charcoal) in the inventory, which is consumed.
+# false = smelts for free.
+needs-coal: true
+# How many items each coal smelts (only with needs-coal: true).
+items-per-coal: 8
+# Items that the command never smelts, e.g. ["COBBLESTONE", "OAK_LOG"]
+ignored: []
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  smelted: "&a{amount} items smelted."
+  no-coal: "&cYou need coal to smelt."
+  nothing: "&cYou have no items to smelt."

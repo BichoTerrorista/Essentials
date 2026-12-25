@@ -6,12 +6,12 @@ import java.util.Locale;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-/** Immutable snapshot of tab.yml. */
+/** Immutable snapshot of sistemas/tab.yml. */
 public record TabSettings(
         boolean enabled,
         long period,
-        List<String> header,
-        List<String> footer,
+        String header,
+        String footer,
         boolean names,
         boolean sort,
         List<Group> groups) {
@@ -24,19 +24,19 @@ public record TabSettings(
 
     /** Everything off, for before the file is read. */
     public static TabSettings off() {
-        return new TabSettings(false, 20L, List.of(), List.of(), false, false,
+        return new TabSettings(false, 20L, "", "", false, false,
                 List.of(new Group(DEFAULT_GROUP, "", "", "", "")));
     }
 
     public static TabSettings from(YamlConfiguration yaml) {
         return new TabSettings(
-                yaml.getBoolean("Ativar", true),
-                Math.max(5L, Math.min(1200L, yaml.getLong("Atualizar ticks", 20L))),
-                List.copyOf(yaml.getStringList("Cabecalho")),
-                List.copyOf(yaml.getStringList("Rodape")),
-                yaml.getBoolean("Nomes ativar", true),
-                yaml.getBoolean("Ordenar por grupo", true),
-                groups(yaml.getConfigurationSection("Grupos")));
+                yaml.getBoolean("ativado", true),
+                Math.max(5L, Math.min(1200L, yaml.getLong("atualizar-ticks", 20L))),
+                String.join("\n", yaml.getStringList("cabecalho")),
+                String.join("\n", yaml.getStringList("rodape")),
+                yaml.getBoolean("nomes-ativado", true),
+                yaml.getBoolean("ordenar-por-grupo", true),
+                groups(yaml.getConfigurationSection("grupos")));
     }
 
     /** The groups in the order of the file, with the default one always last. */
@@ -49,10 +49,10 @@ public record TabSettings(
                 if (group == null) {
                     continue;
                 }
-                String tabPrefix = group.getString("tabprefix", "");
-                String tabSuffix = group.getString("tabsuffix", "");
+                String tabPrefix = group.getString("tab-prefixo", "");
+                String tabSuffix = group.getString("tab-sufixo", "");
                 Group read = new Group(key, tabPrefix, tabSuffix,
-                        group.getString("tagprefix", tabPrefix), group.getString("tagsuffix", tabSuffix));
+                        group.getString("tag-prefixo", tabPrefix), group.getString("tag-sufixo", tabSuffix));
                 if (key.toUpperCase(Locale.ROOT).equals(DEFAULT_GROUP)) {
                     fallback = read;
                 } else {

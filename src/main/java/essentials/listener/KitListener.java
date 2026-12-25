@@ -21,21 +21,21 @@ public final class KitListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(InventoryClickEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof KitPreviewHolder) {
+        if (event.getView().getTopInventory().getHolder(false) instanceof KitPreviewHolder) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof KitPreviewHolder) {
+        if (event.getView().getTopInventory().getHolder(false) instanceof KitPreviewHolder) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
-        if (event.getInventory().getHolder() instanceof KitEditorHolder editor) {
+        if (event.getInventory().getHolder(false) instanceof KitEditorHolder editor) {
             this.kits.closeEditor(editor);
         }
     }

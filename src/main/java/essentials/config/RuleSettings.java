@@ -27,6 +27,7 @@ public record RuleSettings(
         boolean noLiquidFlow,
         boolean noFireSpread,
         boolean noDayCycle,
+        boolean noAdvancements,
         String deathMessage,
         String joinMessage,
         String quitMessage,
@@ -66,58 +67,60 @@ public record RuleSettings(
 
     static RuleSettings from(YamlConfiguration yaml, Logger logger) {
         return new RuleSettings(
-                yaml.getBoolean("Bigorna infinita"),
-                yaml.getBoolean("Desativar chuva"),
-                yaml.getBoolean("Desativar derretimento"),
-                yaml.getBoolean("Desativar queda areia"),
-                yaml.getBoolean("Desativar queda bigorna"),
-                yaml.getBoolean("Desativar queda folha"),
-                yaml.getBoolean("Desativar mobs naturais"),
-                worlds(yaml, "Desativar mobs naturais blacklist"),
-                entityTypes(yaml, "Naturais whitelist", logger),
-                yaml.getBoolean("Desativar escorrer"),
-                yaml.getBoolean("Desativar espalhar"),
-                yaml.getBoolean("Desativar ciclo"),
-                yaml.getString("Morte mensagem", ""),
-                yaml.getString("Entrada mensagem", ""),
-                yaml.getString("Saida mensagem", ""),
-                yaml.getString("Morte actionbar", ""),
-                yaml.getString("Entrada actionbar", ""),
-                yaml.getString("Saida actionbar", ""),
-                yaml.getString("Morte item vazio", ""),
-                yaml.getBoolean("Bloquear cama"),
-                yaml.getBoolean("Bloquear criar portal"),
-                yaml.getBoolean("Bloquear explodir item"),
-                yaml.getBoolean("Bloquear quebrar plantacao"),
-                yaml.getBoolean("Bloquear mob fogo"),
-                yaml.getBoolean("Bloquear teleportar portal"),
-                yaml.getBoolean("Bloquear cactus dano"),
-                yaml.getBoolean("Bloquear ovo spawner"),
-                Math.max(0, yaml.getInt("Enderpearl cooldown")),
-                yaml.getBoolean("Back-Death"),
-                yaml.getBoolean("Desativar vanish interact"),
-                worlds(yaml, "BackWorld blacklist"),
-                materials(yaml.getStringList("Itens banidos"), "Itens banidos", logger),
-                materials(yaml.getStringList("Craft bloqueados"), "Craft bloqueados", logger),
-                worlds(yaml, "Fome mundos"),
-                worlds(yaml, "Redstone proibidos"),
-                yaml.getBoolean("Forjado ativar"),
-                List.copyOf(yaml.getStringList("Forjado lore")),
-                delays(yaml.getStringList("Delay commands"), logger),
-                yaml.getBoolean("DropHead ativar"),
-                yaml.getDouble("DropHead chance"),
-                yaml.getString("DropHead nome", ""),
-                List.copyOf(yaml.getStringList("DropHead lore")),
-                levelStyle(yaml.getString("Encantamento nivel", "romano"), logger));
+                yaml.getBoolean("bigorna-infinita"),
+                yaml.getBoolean("desativar-chuva"),
+                yaml.getBoolean("desativar-derretimento"),
+                yaml.getBoolean("desativar-queda-areia"),
+                yaml.getBoolean("desativar-queda-bigorna"),
+                yaml.getBoolean("desativar-queda-folha"),
+                yaml.getBoolean("desativar-mobs-naturais"),
+                worlds(yaml, "mobs-naturais-mundos-liberados"),
+                entityTypes(yaml, "mobs-naturais-liberados", logger),
+                yaml.getBoolean("desativar-escorrer"),
+                yaml.getBoolean("desativar-espalhar-fogo"),
+                yaml.getBoolean("desativar-ciclo-dia"),
+                yaml.getBoolean("desativar-conquistas"),
+                yaml.getString("morte-mensagem", ""),
+                yaml.getString("entrada-mensagem", ""),
+                yaml.getString("saida-mensagem", ""),
+                yaml.getString("morte-actionbar", ""),
+                yaml.getString("entrada-actionbar", ""),
+                yaml.getString("saida-actionbar", ""),
+                yaml.getString("morte-item-vazio", ""),
+                yaml.getBoolean("bloquear-cama"),
+                yaml.getBoolean("bloquear-criar-portal"),
+                yaml.getBoolean("bloquear-explodir-item"),
+                yaml.getBoolean("bloquear-quebrar-plantacao"),
+                yaml.getBoolean("bloquear-mob-fogo"),
+                yaml.getBoolean("bloquear-teleportar-portal"),
+                yaml.getBoolean("bloquear-cacto-dano"),
+                yaml.getBoolean("bloquear-ovo-spawner"),
+                Math.max(0, yaml.getInt("enderpearl-espera")),
+                yaml.getBoolean("back-local-da-morte"),
+                yaml.getBoolean("desativar-vanish-inventario"),
+                worlds(yaml, "back-mundos-proibidos"),
+                materials(yaml.getStringList("itens-banidos"), Language.of("itens-banidos", "banned-items"), logger),
+                materials(yaml.getStringList("craft-itens-bloqueados"), Language.of("craft-itens-bloqueados", "craft-blocked-items"), logger),
+                worlds(yaml, "sem-fome-mundos"),
+                worlds(yaml, "redstone-mundos-proibidos"),
+                yaml.getBoolean("forjado-ativado"),
+                List.copyOf(yaml.getStringList("forjado-descricao")),
+                delays(yaml.getStringList("espera-comandos"), logger),
+                yaml.getBoolean("drop-cabeca-ativado"),
+                yaml.getDouble("drop-cabeca-chance"),
+                yaml.getString("drop-cabeca-nome", ""),
+                List.copyOf(yaml.getStringList("drop-cabeca-descricao")),
+                levelStyle(yaml.getString("encantamento-nivel", "romano"), logger));
     }
 
     private static EnchantLevelStyle levelStyle(String name, Logger logger) {
         return switch (name.trim().toLowerCase(Locale.ROOT)) {
-            case "romano" -> EnchantLevelStyle.ROMAN;
-            case "numero" -> EnchantLevelStyle.NUMBER;
-            case "desligado", "false" -> EnchantLevelStyle.OFF;
+            case "romano", "roman" -> EnchantLevelStyle.ROMAN;
+            case "numero", "number" -> EnchantLevelStyle.NUMBER;
+            case "desligado", "off", "false" -> EnchantLevelStyle.OFF;
             default -> {
-                logger.warn("'Encantamento nivel': unknown value '{}', using romano.", name);
+                logger.warn(Language.of("'encantamento-nivel': valor desconhecido '{}', usando romano.",
+                    "'enchantment-level': unknown value '{}', using roman."), name);
                 yield EnchantLevelStyle.ROMAN;
             }
         };
@@ -148,7 +151,8 @@ public record RuleSettings(
                 material = Material.matchMaterial("GOLDEN_" + upper.substring(5));
             }
             if (material == null) {
-                logger.warn("'{}': unknown material '{}'.", key, name);
+                logger.warn(Language.of("'{}': material desconhecido '{}'.",
+                    "'{}': unknown material '{}'."), key, name);
             } else {
                 found.add(material);
             }
@@ -165,7 +169,8 @@ public record RuleSettings(
             try {
                 found.add(EntityType.valueOf(name.trim().toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException exception) {
-                logger.warn("'{}': unknown entity '{}'.", key, name);
+                logger.warn(Language.of("'{}': entidade desconhecida '{}'.",
+                    "'{}': unknown entity '{}'."), key, name);
             }
         }
         return Set.copyOf(found);
@@ -186,7 +191,8 @@ public record RuleSettings(
                 }
             }
             if (command.isEmpty() || seconds <= 0) {
-                logger.warn("'Delay commands': ignoring '{}', expected /command::seconds.", entry);
+                logger.warn(Language.of("'espera-comandos': '{}' ignorado, o formato é /comando::segundos.",
+                    "'command-cooldowns': ignoring '{}', expected /command::seconds."), entry);
             } else {
                 found.put(command, seconds);
             }

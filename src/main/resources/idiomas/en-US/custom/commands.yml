@@ -1,0 +1,32 @@
+# Commands made by you. To create another, copy the whole c1 block and change its name (c2, c3...):
+# two blocks with the same name do not work, only the last one counts.
+#
+# command: "" turns the command off. For aliases, separate them with |, e.g. "discord|dc".
+# {player} = player, {args} = what was written after the command. Accepts %placeholders% of PlaceholderAPI
+# in the messages.
+#
+# After editing, use /essentials reload. A new name in "command" only works after a restart.
+commands:
+  c1:
+    command: "farm"
+    permission: "" # leave "" to not use it
+    actionbar: "" # leave "" to not use it
+    title: "" # leave "" to not use it
+    chat: ""
+    # The same, but for every online player
+    broadcast:
+      # leave "" to not use it
+      actionbar: ""
+      title: ""
+      chat: ""
+    # Command that the player is forced to send when typing /farm
+    # Write it in the format: /<command>
+    force-command: "/warp farm" # leave "" to not use it
+    # Sound that is played, e.g. ENTITY_PLAYER_LEVELUP
+    # Leave "" to not use it
+    sound: ""
+    # Does the command need an argument?
+    # E.g. /discord hi friends
+    needs-argument: false
+    # Message sent when the argument is missing
+    usage: "&cUse: /farm"

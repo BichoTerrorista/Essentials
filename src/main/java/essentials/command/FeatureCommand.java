@@ -1,5 +1,6 @@
 package essentials.command;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -12,6 +13,7 @@ import java.util.Collection;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.UnaryOperator;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -68,8 +70,12 @@ public abstract class FeatureCommand {
         return Objects.requireNonNull(this.config, "prepare() was not applied");
     }
 
-    /** Registers the command under the configured names, unless it is disabled. */
-    public final void register(Commands registrar) {
+    /**
+     * Registers the command under the configured names, unless it is disabled.
+     *
+     * @param bare wraps what the command does when typed without arguments
+     */
+    public final void register(Commands registrar, UnaryOperator<Command<CommandSourceStack>> bare) {
         CommandConfig current = config();
         if (!current.enabled()) {
             return;
@@ -78,6 +84,9 @@ public abstract class FeatureCommand {
                 // Disabling on reload hides the command right away.
                 .requires(source -> config().enabled());
         build(root);
+        if (root.getCommand() != null) {
+            root.executes(bare.apply(root.getCommand()));
+        }
         registrar.register(root.build(), description(), current.aliases());
     }
 

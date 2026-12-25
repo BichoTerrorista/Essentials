@@ -3,6 +3,7 @@ package essentials.command.vanish;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.MessageStyle;
 import essentials.message.Messages;
 import essentials.vanish.VanishService;
@@ -42,7 +43,7 @@ public final class VanishCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Become invisible to other players";
+        return Language.of("Fica invisível para os outros jogadores", "Become invisible to other players");
     }
 
     @Override

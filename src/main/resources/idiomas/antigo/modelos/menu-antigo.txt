@@ -1,0 +1,33 @@
+# Cada arquivo desta pasta é um menu. Para criar outro, copie este com outro nome.
+# Depois de editar, use /essentials reload. Um comando novo em "command" só funciona depois de reiniciar.
+# Comandos que abrem o menu, separados por |. Pode ser um comando do próprio plugin: com "kit" aqui,
+# /kit abre o menu e /kit <nome> continua pegando o kit.
+# Permissão para abrir. "" = todos.
+# Título do menu.
+# Quantidade de espaços: 9, 18, 27, 36, 45 ou 54.
+# Os itens. O nome de cada um (example_facing_1) é livre, só não pode repetir.
+#   slot: posição, começando em 0.
+#   left-command / right-command: comando do clique esquerdo / direito. "" = não faz nada.
+#     "sudo {player} /comando" = o jogador executa. Sem "sudo {player}" = o console executa.
+#   material: nome do item, ou o código de uma textura de cabeça (textures.minecraft.net/texture/<código>).
+#   glow: true = brilha como encantado.
+#   name e lore aceitam cores com &, {player} e %placeholders% do PlaceholderAPI.
+# ==========================================================
+#                           MENU
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# placeholders: {player} e os %placeholders% do PlaceholderAPI.
+# Aplique as alterações com /essentials reload (um comando novo em "command" precisa reiniciar o servidor)
+# Comandos que abrem o menu, separados por |
+# Pode ser um comando do próprio plugin: com "kit" aqui, /kit abre o menu e /kit <nome> continua pegando o kit.
+#                           ITENS
+# Um bloco por item. O nome do bloco é livre, só não pode repetir.
+#   slot            posição no menu, começando em 0
+#   left-command    comando do clique esquerdo. "" = não faz nada
+#   right-command   comando do clique direito. "" = não faz nada
+#   material        nome do item, ou o código de uma textura de cabeça
+#   glow            true = brilha como encantado
+#   name            nome do item
+#   lore            linhas abaixo do nome
+# Nos comandos: "sudo {player} /comando" = o jogador executa; sem "sudo {player}" = o console executa.
+# Código da textura: o final de textures.minecraft.net/texture/<código>

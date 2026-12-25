@@ -1,0 +1,17 @@
+# /trash - abre uma lixeira: o que ficar lá dentro é apagado ao fechar.
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "trash"
+outros-nomes: ["lixo", "lixeira"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.trash"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  titulo: "&8Lixeira (os itens serão apagados)"

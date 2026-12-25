@@ -1,0 +1,513 @@
+# Configuração geral do Essentials.
+# Cada comando tem o próprio arquivo dentro da pasta "comandos".
+# Pasta "sistemas": anúncios, tab, scoreboard, spawners e stack. Pasta "personalizados": comandos, placeholders e menus seus.
+# Pasta "dados": o que o plugin salva sozinho; não precisa abrir.
+# Textos e permissões ficam entre "". Permissão "" = todos. Dentro das aspas, escreva \" para uma aspa e \\ para uma barra.
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB   |   quebra de linha: <nl>
+# Com o PlaceholderAPI instalado, as mensagens aceitam %placeholders%.
+# Listas: um item por linha, com traço. "- none" = nenhum.
+# Aplique alterações com /essentials reload
+
+# Versão deste arquivo; não altere.
+versao-config: 2
+
+# Idioma dos arquivos, dos textos e do console: "pt-BR" ou "en-US". Muda ao reiniciar o servidor.
+# Language of the files, texts and console: "pt-BR" or "en-US". Changes when the server restarts.
+idioma: "pt-BR"
+
+# ==========================================================
+#                      BANCO DE DADOS
+# ==========================================================
+
+# Onde ficam salvas as homes dos jogadores.
+# SQLITE = arquivo database.db na pasta "dados" (não precisa configurar nada).
+#          Ele usa 3 arquivos juntos (database.db, database.db-wal e database.db-shm):
+#          é assim que nada se perde mesmo se o servidor cair. Copie os três ao fazer backup.
+# MYSQL  = servidor MySQL/MariaDB (use quando mais de um servidor divide os dados).
+# Tudo é gravado fora da thread principal, então o banco nunca trava o servidor.
+# Trocar de banco exige reiniciar o servidor: o /essentials reload não muda a conexão.
+banco-tipo: "SQLITE"
+
+# Os campos abaixo só valem com MYSQL.
+banco-mysql-host: "localhost"
+
+banco-mysql-porta: 3306
+
+banco-mysql-nome: "essentials"
+
+banco-mysql-usuario: "root"
+
+banco-mysql-senha: ""
+
+# Conexões abertas ao mesmo tempo (1 a 32).
+banco-mysql-conexoes: 4
+
+# ==========================================================
+#                        SERVIDOR
+# ==========================================================
+
+# Texto que aparece na lista de servidores.
+# true = o plugin define o texto; false = vale o do server.properties.
+motd-ativado: true
+
+# Texto do dia a dia. \n separa a primeira da segunda linha.
+motd-normal: "&f&l✦ &6&lMEU SERVIDOR &f&l✦\n&7↳ &eSeja bem-vindo ao nosso servidor!"
+
+# Texto mostrado enquanto a whitelist está ligada.
+motd-manutencao: "&c⚠ &6&lMEU SERVIDOR &cServidor em manutenção\n&e✦ Já voltamos! ✦"
+
+# Limite de jogadores, com vagas reservadas para quem tem essentials.vagas.bypass.
+# true = o plugin controla o limite; false = vale o do server.properties.
+vagas-ativado: true
+
+# Total de vagas, também mostrado na lista de servidores.
+vagas-limite: 300
+
+# Vagas guardadas para quem tem a permissão. Com 300 e 10, os demais entram até 290.
+vagas-reservadas: 10
+
+# Mensagem para quem não conseguiu entrar.
+vagas-mensagem: "&6&lMeu Servidor<nl><nl>&cServidor lotado!"
+
+# Modo manutenção: só entram a lista do /whitelist e os OPs.
+# Liga a whitelist. "/whitelist ligar" e "/whitelist desligar" mudam esta linha.
+whitelist-ativado: false
+
+# Mensagem para quem não está na lista.
+whitelist-mensagem: "&cServidor em manutenção!<nl><nl>&eVolte em breve."
+
+# ==========================================================
+#                   ENTRADA E MENSAGENS
+# ==========================================================
+
+# Ponto de spawn, definido em jogo com /setspawn.
+# Leva o jogador para o spawn quando ele entra no servidor.
+spawn-ao-entrar: true
+
+# Ao morrer, renasce no spawn (ignora cama e âncora).
+spawn-ao-morrer: true
+
+# Quem cai no void volta para o spawn (/setspawn; sem spawn definido, o spawn do mundo em que está).
+antivoid-ativado: true
+
+# Altura (Y) abaixo da qual o jogador é considerado no void. -64 serve para todos os mundos; em
+# mundos void (sem terreno) pode-se usar um valor maior, como 0.
+antivoid-altura-minima: -64
+
+# Pula a tela de "Você morreu" e renasce na hora, em todos os mundos.
+renascer-sem-tela: true
+
+# Visão noturna do /luz.
+# Dá visão noturna infinita ao entrar. Quem desligar com /luz continua desligado.
+luz-ao-entrar: true
+
+# O que o jogador vê ao entrar no servidor. placeholders: {jogador}
+# Título no meio da tela; <nl> separa o título do subtítulo. "" (vazio) não mostra.
+boas-vindas-titulo: "&6&lMeu Servidor<nl>&fSeja bem-vindo"
+
+# Texto em cima da barra de itens. "" (vazio) não mostra.
+boas-vindas-actionbar: "&fSeja muito bem vindo ao servidor!"
+
+# Mensagem no chat, só para quem entrou. Uma linha por traço; - "" deixa uma linha em branco no chat. [] não mostra.
+boas-vindas-chat:
+  - ""
+  - "&fSeja bem vindo ao servidor &6Meu Servidor&f."
+  - "&fPrimeira vez no servidor? &b/ajuda"
+  - "&fParticipe da nossa comunidade no &9/discord"
+
+# Comandos que o jogador novo executa na primeira entrada (sem a barra).
+# Exemplo: - "kit inicial" (o kit precisa existir e ter permissao: "").
+boas-vindas-comandos: []
+
+# Aviso no chat, para todos, quando alguém entra. placeholders: {jogador}. "" não mostra.
+entrada-mensagem: ""
+
+# Aviso no chat, para todos, quando alguém sai. placeholders: {jogador}. "" não mostra.
+saida-mensagem: ""
+
+# Aviso em cima da barra de itens quando alguém entra. "" não mostra.
+entrada-actionbar: ""
+
+# Aviso em cima da barra de itens quando alguém sai. "" não mostra.
+saida-actionbar: ""
+
+# Mensagem no chat quando um jogador mata outro. placeholders: {matou}, {morreu}, {item}
+# "" (vazio) não mostra mensagem de morte nenhuma.
+morte-mensagem: "&c[✞] &f{matou} &cmatou o jogador &f{morreu}&c usando &r{item}."
+
+# Aviso em cima da barra de itens para quem matou. "" não mostra.
+morte-actionbar: ""
+
+# Texto usado em {item} quando quem matou estava de mãos vazias.
+morte-item-vazio: "as mãos"
+
+# ==========================================================
+#                           VOO
+# ==========================================================
+
+# Mundos onde não se pode voar no sobrevivência e na aventura.
+# Quem tem essentials.fly.bypass voa mesmo assim.
+voar-mundos-proibidos:
+  - "mundo"
+  - "world_the_end"
+
+# Regiões do WorldGuard onde não se pode voar (__global__ = fora de qualquer região).
+# Quem tem essentials.fly.bypass voa mesmo assim.
+voar-regioes-proibidas:
+  - "__global__"
+  - "minapvp"
+  - "minapvppvp"
+  - "arena"
+  - "arenadentro"
+  - "arenaprincipal"
+
+# ==========================================================
+#                          MUNDOS
+# ==========================================================
+
+# Gerador de mundo vazio (void). true = o plugin oferece o gerador void, que cria mundos sem terreno
+# nenhum, só com o bioma plains e um bloco de vidro no ponto de nascimento (x 0, y 63, z 0). false = o gerador fica desligado e o mundo é gerado normalmente.
+# Com o Multiverse-Core: /mv create NomeDoMundo normal -g Essentials
+# Sem o Multiverse: no bukkit.yml, worlds > NomeDoMundo > generator: Essentials
+# Só vale para chunks novos e muda ao reiniciar o servidor.
+gerador-mundo-vazio: true
+
+# Mundos onde o jogador não sente fome.
+sem-fome-mundos:
+  - "Mundo"
+  - "world2"
+  - "warps"
+  - "void"
+  - "MundoPlano"
+  - "mapa"
+  - "Terrenos"
+
+# Mundos onde a redstone e os pistões não funcionam.
+redstone-mundos-proibidos:
+  - "Terrenos"
+
+# Mundos com anti-explosão: explosões não quebram blocos.
+explosao-mundos-protegidos:
+  - "world"
+
+# Mundos para onde não se pode voltar usando /back.
+back-mundos-proibidos:
+  - "none"
+
+# Mundos onde não se pode marcar nem usar home.
+home-mundos-proibidos:
+  - "none"
+
+# ==========================================================
+#                         ELEVADOR
+# ==========================================================
+
+# Elevador de blocos: um bloco em cima do outro, na mesma coluna, com espaço livre entre eles.
+# Em cima do bloco, pular sobe um andar e agachar desce um andar.
+# true = liga o elevador; false = o bloco é um bloco comum.
+elevador-ativado: true
+
+# Bloco que funciona como elevador (Material).
+elevador-bloco: "IRON_BLOCK"
+
+# Distância máxima, em blocos, entre um andar e o próximo.
+elevador-distancia: 60
+
+# Espera, em segundos, entre uma viagem e outra.
+elevador-espera: 0.7
+
+# Barra no topo da tela de quem está em cima do bloco. Só aparece quando existe outro andar
+# acima ou abaixo. placeholders: {andar}, {total}. "" (vazio) não mostra.
+elevador-bossbar: "&fAndar: &d{andar} &fde &d{total}"
+
+# Cor da barra: PINK, BLUE, RED, GREEN, YELLOW, PURPLE ou WHITE.
+elevador-bossbar-cor: "PURPLE"
+
+# Título ao subir; <nl> separa o título do subtítulo. placeholders: {andar}, {total}. "" (vazio) não mostra.
+elevador-titulo-subir: "&a▲ SUBINDO ▲<nl>&fElevador acionado!"
+
+# Título ao descer; <nl> separa o título do subtítulo. placeholders: {andar}, {total}. "" (vazio) não mostra.
+elevador-titulo-descer: "&c▼ DESCENDO ▼<nl>&fElevador acionado!"
+
+# Som da viagem (mais agudo ao subir, mais grave ao descer). "" (vazio) não toca.
+elevador-som: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+# ==========================================================
+#                     MOBS E NATUREZA
+# ==========================================================
+
+# true = nunca chove nem troveja.
+desativar-chuva: true
+
+# true = gelo e neve não derretem.
+desativar-derretimento: true
+
+# true = areia e cascalho não caem.
+desativar-queda-areia: true
+
+# true = bigornas não caem.
+desativar-queda-bigorna: true
+
+# true = folhas não somem depois que a árvore é cortada.
+desativar-queda-folha: true
+
+# true = água e lava não escorrem.
+desativar-escorrer: false
+
+# true = o fogo não espalha nem queima blocos.
+desativar-espalhar-fogo: true
+
+# true = o horário do dia fica parado.
+desativar-ciclo-dia: true
+
+# true = mobs não nascem sozinhos.
+desativar-mobs-naturais: false
+
+# Mundos onde a opção acima não vale.
+mobs-naturais-mundos-liberados:
+  - "void"
+
+# Mobs que ainda nascem sozinhos com a opção ligada (ex.: - COW).
+mobs-naturais-liberados:
+  - "none"
+
+# ==========================================================
+#                        PROTEÇÕES
+# ==========================================================
+
+# true = ninguém dorme em camas.
+bloquear-cama: false
+
+# true = não se criam portais novos.
+bloquear-criar-portal: true
+
+# true = portais não teleportam jogadores nem mobs.
+bloquear-teleportar-portal: true
+
+# true = itens no chão não são destruídos por explosões.
+bloquear-explodir-item: true
+
+# true = pular em cima da plantação não quebra a terra arada.
+bloquear-quebrar-plantacao: true
+
+# true = mobs não pegam fogo.
+bloquear-mob-fogo: true
+
+# true = cactos não causam dano nem destroem itens.
+bloquear-cacto-dano: true
+
+# true = não se troca o mob do spawner usando ovo.
+bloquear-ovo-spawner: true
+
+# ==========================================================
+#                          ITENS
+# ==========================================================
+
+# true = a bigorna nunca desgasta.
+bigorna-infinita: false
+
+# Como o nível dos encantamentos aparece na descrição do item.
+#   romano    = como no jogo (V); acima de 10 o plugin escreve em romano (C), em vez de "enchantment.level.100"
+#   numero    = números em todos os níveis (5, 100)
+#   desligado = não mexe no item
+encantamento-nivel: "romano"
+
+# Assinatura colocada no item renomeado na bigorna. Exige essentials.forjado.
+# Liga a assinatura.
+forjado-ativado: true
+
+# Linhas colocadas na descrição do item. placeholders: {jogador}
+forjado-descricao:
+  - ""
+  - "&bForjado por: &f{jogador}&b."
+
+# Itens que ninguém pode usar (Materiais). Bypass: essentials.banitem.bypass
+itens-banidos:
+  - "BEDROCK"
+
+# Itens que não podem ser fabricados. Bypass: essentials.craft.bypass
+craft-itens-bloqueados:
+  - "END_CRYSTAL"
+  - "TNT"
+  - "RESPAWN_ANCHOR"
+  - "WRITABLE_BOOK"
+  - "SHIELD"
+
+# Itens que não podem ir para a cabeça com o /hat.
+hat-itens-bloqueados:
+  - "DIAMOND_CHESTPLATE"
+  - "DIAMOND_LEGGINGS"
+  - "DIAMOND_BOOTS"
+  - "IRON_CHESTPLATE"
+  - "IRON_LEGGINGS"
+  - "IRON_BOOTS"
+  - "GOLDEN_CHESTPLATE"
+  - "GOLDEN_LEGGINGS"
+  - "GOLDEN_BOOTS"
+  - "CHAINMAIL_CHESTPLATE"
+  - "CHAINMAIL_LEGGINGS"
+  - "CHAINMAIL_BOOTS"
+  - "LEATHER_CHESTPLATE"
+  - "LEATHER_LEGGINGS"
+  - "LEATHER_BOOTS"
+
+# Cabeça do jogador que cai quando ele é morto por outro.
+# Liga o drop de cabeça.
+drop-cabeca-ativado: true
+
+# Chance de cair, em %.
+drop-cabeca-chance: 5.0
+
+# Nome do item. placeholders: {jogador}
+drop-cabeca-nome: "&fCabeça de &a{jogador}"
+
+# Descrição do item. placeholders: {jogador}
+drop-cabeca-descricao:
+  - ""
+  - "&7Cabeça dropada ao matar &f{jogador}&f."
+  - ""
+
+# Espera, em segundos, para jogar outra ender pearl. 0 = a espera normal do jogo.
+enderpearl-espera: 5
+
+# ==========================================================
+#                         ECONOMIA
+# ==========================================================
+
+# Desconta uma porcentagem do money de quem morre (precisa do Vault e de um plugin de economia).
+perda-ao-morrer:
+  # Liga o desconto.
+  ativado: false
+
+  # Máximo de money que se perde em uma morte. 0 = sem limite.
+  maximo: 0
+
+  # Porcentagens por rank; vale o de maior "ordem" que o jogador tiver.
+  porcentagens:
+    # Jogadores comuns.
+    membro:
+      # Prioridade: o número maior ganha.
+      ordem: 1
+      # Permissão do rank. "" = todos.
+      permissao: ""
+      # Quanto do money é perdido, em %.
+      porcentagem: 10.0
+      # Mensagem para quem morreu. placeholders: {quantia}
+      mensagem: "&cVocê morreu e perdeu 10% do seu money. &7($ {quantia})"
+
+    # VIPs perdem menos.
+    vip:
+      # Prioridade: o número maior ganha.
+      ordem: 2
+      # Permissão do rank. "" = todos.
+      permissao: "essentials.deathlose.vip"
+      # Quanto do money é perdido, em %.
+      porcentagem: 5.0
+      # Mensagem para quem morreu. placeholders: {quantia}
+      mensagem: "&cVocê morreu e perdeu 5% do seu money. &7($ {quantia})"
+
+# ==========================================================
+#                          OUTROS
+# ==========================================================
+
+# true = o /back também leva ao local da morte.
+back-local-da-morte: true
+
+# true = o botão direito em um jogador, estando no vanish, não abre o inventário dele.
+# false = abre, para quem tem a permissão do /invsee.
+desativar-vanish-inventario: true
+
+# true = as conquistas ficam desativadas em todos os mundos, sem aviso no chat nem na tela.
+# As receitas continuam sendo liberadas no livro de receitas.
+desativar-conquistas: true
+
+# Comandos com espera para usar de novo: /comando::segundos
+espera-comandos:
+  - "/pl::5"
+
+# ==========================================================
+#                   PROTEÇÃO DE COMANDOS
+# ==========================================================
+
+# Liga e desliga a proteção de comandos inteira (false = nada é bloqueado).
+# true = os jogadores só podem usar os comandos da lista abaixo e os dos plugins liberados. Todo o resto
+# (/pl, /version, /help, /minecraft:..., etc.) é bloqueado, some do autocompletar e não revela nada
+# sobre o servidor. Quem tem a permissão do administrador (permissao-admin, no fim deste arquivo) e os
+# OPs não são afetados.
+protecao-comandos-ativado: false
+
+# Comandos liberados para todos, sem a barra. O formato plugin:comando (ex.: /essentials:spawn) é sempre
+# bloqueado: só vale /comando.
+# Os outros nomes de um comando (aliases) precisam ser listados um por um, ou use curinga: um * no final libera tudo que
+# começa com aquele texto (ex.: "home*" libera /home, /homes, /homeset; "*" libera todos os comandos).
+# Inclua aqui os comandos de login e de outros plugins que os jogadores usam.
+protecao-comandos-permitidos:
+  - "lobby"
+  - "aceitar"
+  - "login"
+  - "l"
+  - "register"
+  - "reg"
+  - "changepassword"
+
+# Plugins inteiros liberados: todos os comandos desses plugins passam, sem listar um a um.
+# Use o nome do plugin em minúsculas (o que vem antes dos dois pontos em /essentials:spawn).
+# O Essentials já vem liberado: cada comando dele ainda confere a própria permissão.
+# Deixe vazio ([]) para não usar.
+protecao-comandos-plugins:
+  - "essentials"
+
+# Comandos bloqueados para todos, sem a barra, mesmo quando o plugin deles está liberado acima (e também para a staff).
+# Serve para liberar um plugin inteiro e ainda assim esconder alguns comandos dele. Só o administrador
+# (permissao-admin) e os OPs usam. Aceita curinga com * no final. Os outros nomes (aliases) também precisam ser listados.
+# Deixe vazio ([]) para não bloquear nenhum.
+protecao-comandos-bloqueados:
+  - "tag"
+
+# true = a staff recebe os comandos extras abaixo; false = ninguém é tratado como staff.
+protecao-comandos-staff-ativado: true
+
+# Quem tem esta permissão usa os comandos liberados para todos MAIS os das listas abaixo.
+# Cada comando ainda confere a própria permissão: aqui você só tira o bloqueio.
+protecao-comandos-staff-permissao: "essentials.comandos.staff"
+
+# Comandos extras da staff, sem a barra. Aceita curinga com * no final, igual à lista de todos.
+# Estes são só exemplos: troque pelos comandos do seu plugin de punições.
+protecao-comandos-staff-permitidos:
+  - "ban"
+  - "tempban"
+  - "unban"
+  - "mute"
+  - "tempmute"
+  - "unmute"
+  - "kick"
+
+# Plugins inteiros liberados só para a staff (mesmo formato de "protecao-comandos-plugins").
+protecao-comandos-staff-plugins: []
+
+# ==========================================================
+#                 ADMINISTRAÇÃO E MENSAGENS
+# ==========================================================
+
+# Permissão para usar /essentials reload.
+permissao-admin: "essentials.admin"
+
+# Mensagens gerais do plugin. "" (vazio) não é enviada.
+# Comando usado antes do fim da espera. placeholders: {tempo}
+mensagem-espera-comando: "&cAguarde {tempo}s para usar este comando novamente."
+
+# Jogador sem permissão.
+mensagem-sem-permissao: "&cVocê não tem permissão para usar este comando."
+
+# /essentials digitado errado.
+mensagem-uso: "&cUse: /essentials reload"
+
+# Enviada a quem cai no void e volta para o spawn.
+mensagem-antivoid: "&eVocê caiu no void e voltou para o spawn."
+
+# /essentials reload deu certo.
+mensagem-recarregado: "&aConfigurações recarregadas."
+
+# /essentials reload falhou.
+mensagem-erro-ao-recarregar: "&cErro ao recarregar. Veja o console; a configuração anterior foi mantida."

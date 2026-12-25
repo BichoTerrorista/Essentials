@@ -9,17 +9,13 @@ import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
 import essentials.compat.Compat;
+import essentials.config.Language;
 import essentials.config.YamlFiles;
 import essentials.inventory.Inventories;
 import essentials.message.MessageStyle;
 import essentials.spawner.SpawnerSettings;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -65,17 +61,12 @@ public final class MobSpawnerCommand extends FeatureCommand {
 
     @Override
     protected Runnable prepareExtra(YamlConfiguration yaml, MessageStyle style) {
-        SpawnerSettings loaded = SpawnerSettings.from(YamlFiles.loadAsWritten(this.plugin, "spawner.yml"), bundled(), style);
+        SpawnerSettings loaded = SpawnerSettings.from(YamlFiles.loadCompleted(this.plugin, "sistemas/spawner.yml"), bundled(), style);
         return () -> this.settings = loaded;
     }
 
     private YamlConfiguration bundled() {
-        InputStream resource = Objects.requireNonNull(this.plugin.getResource("spawner.yml"), "spawner.yml");
-        try (Reader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
-            return YamlConfiguration.loadConfiguration(reader);
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
+        return YamlFiles.loadBundled(this.plugin, "sistemas/spawner.yml");
     }
 
     public SpawnerSettings settings() {
@@ -102,7 +93,7 @@ public final class MobSpawnerCommand extends FeatureCommand {
         ItemStack item = ItemStack.of(texture.isPresent() ? HEAD_BASE : current.material());
         TagResolver name = Placeholder.unparsed("tipo", current.name(type));
         item.editMeta(meta -> {
-            meta.displayName(plainStyle(current.item().component(viewer, "Name", name)));
+            meta.displayName(plainStyle(current.item().component(viewer, "nome", name)));
             List<Component> lore = new ArrayList<>();
             current.lore().forEach(line -> lore.add(plainStyle(current.item().render(viewer, line, name))));
             meta.lore(lore);
@@ -138,20 +129,20 @@ public final class MobSpawnerCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Give mob spawners";
+        return Language.of("Entrega spawners", "Give mob spawners");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
-        root.executes(this::usage).then(Commands.argument("player", StringArgumentType.word())
+        root.executes(this::usage).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests((context, builder) -> {
-                    if ("all".startsWith(builder.getRemainingLowerCase())) {
-                        builder.suggest("all");
+                    if (everyone().startsWith(builder.getRemainingLowerCase())) {
+                        builder.suggest(everyone());
                     }
                     return suggestPlayers(context, builder);
                 })
                 .executes(this::usage)
-                .then(Commands.argument("type", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("type"), StringArgumentType.word())
                         .suggests((context, builder) -> suggest(
                                 Arrays.stream(EntityType.values())
                                         .filter(SpawnerSettings::spawnable)
@@ -159,8 +150,13 @@ public final class MobSpawnerCommand extends FeatureCommand {
                                         .toList(),
                                 builder))
                         .executes(this::usage)
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_AMOUNT))
+                        .then(Commands.argument(Language.argument("amount"), IntegerArgumentType.integer(1, MAX_AMOUNT))
                                 .executes(this::give))));
+    }
+
+    /** What stands for every player; the word of the other language also works. */
+    private static String everyone() {
+        return Language.of("todos", "all");
     }
 
     private int usage(CommandContext<CommandSourceStack> context) {
@@ -178,24 +174,24 @@ public final class MobSpawnerCommand extends FeatureCommand {
             current.messages().send(sender, "sem-permissao");
             return 0;
         }
-        String typed = StringArgumentType.getString(context, "type");
+        String typed = StringArgumentType.getString(context, Language.argument("type"));
         Optional<EntityType> type = settings().find(typed);
         if (type.isEmpty()) {
             current.messages().send(sender, "tipo-invalido", Placeholder.unparsed("tipo", typed));
             return 0;
         }
-        String name = StringArgumentType.getString(context, "player");
-        boolean everyone = name.equalsIgnoreCase("all");
+        String name = StringArgumentType.getString(context, Language.argument("player"));
+        boolean everyone = name.equalsIgnoreCase("todos") || name.equalsIgnoreCase("all");
         Player one = everyone ? null : visiblePlayer(sender, name);
         if (!everyone && one == null) {
             current.messages().send(sender, "jogador-offline", Placeholder.unparsed("player", name));
             return 0;
         }
-        int amount = IntegerArgumentType.getInteger(context, "amount");
+        int amount = IntegerArgumentType.getInteger(context, Language.argument("amount"));
         TagResolver details = TagResolver.resolver(
                 Placeholder.unparsed("quantidade", Integer.toString(amount)),
                 Placeholder.unparsed("tipo", settings().name(type.get())),
-                Placeholder.unparsed("player", everyone ? "all" : one.getName()));
+                Placeholder.unparsed("player", everyone ? everyone() : one.getName()));
         for (Player target : everyone ? List.copyOf(Bukkit.getOnlinePlayers()) : List.of(one)) {
             target.getScheduler().run(this.plugin, task -> {
                 Inventories.give(target, item(target, type.get()), amount);

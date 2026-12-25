@@ -1,0 +1,20 @@
+# /back - volta ao último local antes de um teleporte, ou ao local da morte.
+# Morte e mundos bloqueados são definidos no config.yml (back-local-da-morte e back-mundos-proibidos).
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "back"
+outros-nomes: ["voltar"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.back"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  voltou: "&eVocê voltou ao local anterior."
+  nenhum-local: "&cNão há nenhum local para voltar."
+  mundo-bloqueado: "&cVocê não pode voltar para esse mundo."

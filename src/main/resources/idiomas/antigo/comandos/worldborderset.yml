@@ -1,0 +1,14 @@
+# /worldborderset <mundo> <tamanho> <x> <z> <tempo>
+# tamanho = largura da borda; x z = centro; tempo = segundos até chegar no tamanho (0 = na hora).
+# Mensagem "" = não envia. Permissão "" = todos.
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+comando: "worldborderset"
+aliases: ["borda"]
+ativado: true
+permissoes:
+  usar: "essentials.worldborderset"
+mensagens:
+  uso: "&cUse: /{comando} <mundo> <tamanho> <x> <z> <tempo>"
+  sem-permissao: "&cVocê não tem permissão."
+  mundo-nao-encontrado: "&cO mundo {mundo} não existe."
+  definida: "&aBorda do mundo &f{mundo} &adefinida: tamanho &f{tamanho}&a, centro &f{x}, {z}&a, tempo &f{tempo}s&a."

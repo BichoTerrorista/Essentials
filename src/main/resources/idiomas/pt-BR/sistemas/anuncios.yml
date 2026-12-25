@@ -1,0 +1,57 @@
+# ==========================================================
+#                  ANÚNCIOS AUTOMÁTICOS
+# ==========================================================
+# Mensagens enviadas a todos os jogadores de tempo em tempo: no chat, no título, na action bar e com som.
+# Sem ninguém online, nada é enviado e a vez do anúncio fica guardada.
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# Quebra de linha: \nl, /nl ou <nl>. Exemplo: "Mensagem\nl outra mensagem embaixo"
+# placeholders: {jogador} (quem recebe), {online} e os %placeholders% do PlaceholderAPI.
+# Aplique as alterações com /essentials reload
+
+# true = envia os anúncios; false = desliga todos.
+ativado: false
+
+# true = ordem sorteada; false = segue a "ordem" de cada anúncio.
+# Nos dois casos um anúncio só volta depois que todos os outros apareceram, e nunca duas vezes seguidas.
+aleatorio: false
+
+# De quantos em quantos segundos sai um anúncio (300 = 5 minutos).
+intervalo: 300
+
+# Para criar outro anúncio, copie um bloco inteiro e troque o nome dele (anuncio4, anuncio5...).
+# Dois blocos com o mesmo nome não funcionam, só o último vale.
+anuncios:
+  anuncio1:
+    # Posição na fila, do menor para o maior. Só vale com "aleatorio: false".
+    ordem: 1
+
+    # Uma linha por traço; - "" deixa uma linha em branco no chat. [] não envia nada no chat.
+    chat:
+      - ""
+      - "&6&lMEU SERVIDOR"
+      - "&fOlá &e{jogador}&f, participe da nossa comunidade no &9/discord"
+      - ""
+
+    # Texto no meio da tela; \nl separa o título do subtítulo. "" não mostra.
+    titulo: ""
+
+    # Texto em cima da barra de itens, em uma linha só. "" não mostra.
+    actionbar: ""
+
+    # Som tocado junto, ex.: ENTITY_PLAYER_LEVELUP. "" não toca.
+    som: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+  anuncio2:
+    ordem: 2
+    chat: []
+    titulo: "&6&lLOJA\nl &fAdquira seu &bVIP &fe ajude o servidor"
+    actionbar: ""
+    som: "ENTITY_PLAYER_LEVELUP"
+
+  anuncio3:
+    ordem: 3
+    chat: []
+    titulo: ""
+    actionbar: "&fTemos &a{online} &fjogadores online!"
+    som: ""

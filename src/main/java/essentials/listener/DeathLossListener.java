@@ -1,5 +1,6 @@
 package essentials.listener;
 
+import essentials.config.Language;
 import essentials.config.GeneralSettings;
 import essentials.config.ServerSettings;
 import essentials.hook.Money;
@@ -16,7 +17,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
-/** "lose-on-death": dying costs a share of the player's money. */
+/** "perda-ao-morrer": dying costs a share of the player's money. */
 public final class DeathLossListener implements Listener {
 
     private final Supplier<GeneralSettings> settings;
@@ -45,7 +46,7 @@ public final class DeathLossListener implements Listener {
         if (amount <= 0 || !money.get().withdraw(player, amount) || tier.get().message().isEmpty()) {
             return;
         }
-        NumberFormat format = NumberFormat.getNumberInstance(Locale.of("pt", "BR"));
+        NumberFormat format = NumberFormat.getNumberInstance(Locale.forLanguageTag(Language.current().code()));
         format.setMaximumFractionDigits(2);
         player.sendMessage(this.settings.get().messages()
                 .render(player, tier.get().message(), Placeholder.unparsed("amount", format.format(amount))));

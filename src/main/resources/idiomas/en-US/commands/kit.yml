@@ -1,0 +1,123 @@
+# Kits: /kit, /viewkit, /createkit, /editkit and /delkit.
+#
+# /createkit <name> <display-name> <time>
+#   time = cooldown to claim again: s = seconds, min = minutes, h = hours,
+#   d = days, m = months (30 days). Can be combined: 1d12h. Only a number = seconds. 0 = no cooldown.
+#   Example: /createkit vip &6VIP Kit 1d
+# /editkit items <name>               opens the menu of the items (saves on close)
+# /editkit name <name> <display-name>
+# /editkit cooldown <name> <time>
+#
+# Each kit is a file in the kits folder (kits/kitname.yml):
+#   name: name of the kit (the name of the file is the one that counts)
+#   display-name: name with colors
+#   permission: permission to claim it ("" = everyone)
+#   cooldown: seconds to wait (or 1d, 12h...)
+#   items: the items, one per line (use /editkit items)
+#   created: filled in by the plugin when the kit is created; do not change it.
+# After editing a file by hand, use /essentials reload.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "kit"
+aliases: ["kits"]
+
+permissions:
+  # "" = everyone can use the command; each kit still requires its own permission, below.
+  use: ""
+
+# Permission written in new kits ({kit} = name of the kit; "" = everyone). After it is created,
+# the "permission" in the file of the kit is the one that counts.
+permission-per-kit: "essentials.kit.{kit}"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <kit>"
+  available: "&aAvailable kits: &f{kits}"
+  not-found: "&cThe kit {name} does not exist."
+  no-permission-kit: "&cYou do not have permission to claim the kit {kit}&c."
+  empty: "&cThat kit has no items yet."
+  no-space: "&cEmpty your inventory to receive the kit."
+  wait: "&cYou can only claim the kit {kit}&c again in &f{time}&c."
+  # {name} = name of the kit, {kit} = display name.
+  received: "&aKit '{name}' received!"
+
+# How the remaining time is written.
+time:
+  month: "month"
+  months: "months"
+  day: "day"
+  days: "days"
+  hour: "hour"
+  hours: "hours"
+  minute: "minute"
+  minutes: "minutes"
+  second: "second"
+  seconds: "seconds"
+
+viewkit:
+  enabled: true
+  command: "viewkit"
+  aliases: ["previewkit"]
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    usage: "&cUse: /{command} <kit>"
+    not-found: "&cThe kit {name} does not exist."
+    title: "Kit: {kit}"
+
+createkit:
+  enabled: true
+  command: "createkit"
+  aliases: ["makekit"]
+  permissions:
+    use: "essentials.createkit"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    usage: "&cUse: /{command} <kit> <display-name> <time>"
+    invalid-name: "&cUse only letters, numbers, _ and - in the kit name (up to 32)."
+    invalid-time: "&cInvalid time. Examples: 30s, 5min, 2h, 1d, 1m."
+    already-exists: "&cThere is already a kit with that name."
+    created: "&aKit created."
+
+editkit:
+  enabled: true
+  command: "editkit"
+  aliases: ["kitedit"]
+  permissions:
+    use: "essentials.editarkit"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    help-title: "&6Edit kit:"
+    help-items: " &8▸ &e/{command} items <kit> &7- Opens the menu of the items of the kit."
+    help-name: " &8▸ &e/{command} name <kit> <display-name> &7- Changes the display name of the kit."
+    help-cooldown: " &8▸ &e/{command} cooldown <kit> <time> &7- Changes the cooldown to claim it again."
+    not-found: "&cThe kit {name} does not exist."
+    invalid-time: "&cInvalid time. Examples: 30s, 5min, 2h, 1d, 1m."
+    already-editing: "&cAnother player is already editing the kit {kit}&c."
+    title: "Items of the kit: {kit}"
+    # {kit} = name of the kit with colors, {name} = name of the file.
+    items: "&aItems of the kit {kit}&a saved."
+    # {value} = the new name, as it was typed.
+    name-changed: "&aName of the kit {name} changed to {kit}&a."
+    # {value} = the new time, as it was typed.
+    cooldown-changed: "&aCooldown of the kit {kit}&a changed to {value}."
+    deleted-meanwhile: "&cThe kit {kit}&c was deleted. The items went back to your inventory."
+
+delkit:
+  enabled: true
+  command: "delkit"
+  aliases: ["deletekit"]
+  permissions:
+    use: "essentials.delkit"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    usage: "&cUse: /{command} <kit>"
+    not-found: "&cThe kit {name} does not exist."
+    deleted: "&aKit deleted."

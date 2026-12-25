@@ -1,0 +1,29 @@
+# /lobby - sends the player to a lobby of the Velocity network.
+#
+# Put the jar only on the servers, never on Velocity. The velocity.toml must have
+# "bungee-plugin-message-channel = true" (it comes like that). If a lobby is full or off,
+# it tries the next one of the list after 5 seconds.
+#
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "lobby"
+aliases: ["hub"]
+
+permissions:
+  # "" = everyone can use it.
+  use: ""
+
+# Lobbies available for the /lobby command (names of the servers in velocity.toml), in order.
+lobbies:
+  - "lobby"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  connecting: "&eConnecting to the lobby..."
+  already-in-lobby: "&cYou are already in the lobby."
+  full: "&cEvery lobby is full or offline."
+  unavailable: "&cThe lobby is not available on this server."

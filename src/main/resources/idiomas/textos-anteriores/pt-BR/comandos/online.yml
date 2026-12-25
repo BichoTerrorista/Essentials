@@ -1,0 +1,6 @@
+# Textos que vinham com o plugin e mudaram: quem ainda os tem recebe os atuais; os escritos pelo servidor ficam.
+mensagens:
+  online: "&eHá &f{quantidade} &ejogadores online."
+  titulo: "&6Jogadores online: &f{quantidade}"
+  linha: " &8▸ &e{servidor}&7: &f{quantidade}"
+  linha-atual: " &a✔ {servidor}&7: &f{quantidade}"

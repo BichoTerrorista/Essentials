@@ -1,7 +1,8 @@
 package essentials.listener;
 
 import essentials.config.GeneralSettings;
-import essentials.spawn.SpawnService;
+import essentials.place.PlaceService;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,20 +20,20 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 /** Sends players to the spawn on join, on death and when they fall into the void. */
 public final class SpawnListener implements Listener {
 
-    private final SpawnService spawn;
+    private final PlaceService places;
     private final Supplier<GeneralSettings> settings;
     /** Players already on their way back: they stay below the limit until the teleport is done. */
     private final Set<UUID> rescuing = ConcurrentHashMap.newKeySet();
 
-    public SpawnListener(SpawnService spawn, Supplier<GeneralSettings> settings) {
-        this.spawn = spawn;
+    public SpawnListener(PlaceService places, Supplier<GeneralSettings> settings) {
+        this.places = places;
         this.settings = settings;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent event) {
         if (this.settings.get().teleportOnJoin()) {
-            this.spawn.location().ifPresent(event.getPlayer()::teleportAsync);
+            spawnOf(event.getPlayer()).ifPresent(event.getPlayer()::teleportAsync);
         }
     }
 
@@ -44,7 +45,7 @@ public final class SpawnListener implements Listener {
                 || !this.rescuing.add(player.getUniqueId())) {
             return;
         }
-        Location target = this.spawn.location().orElseGet(() -> player.getWorld().getSpawnLocation());
+        Location target = spawnOf(player).orElseGet(() -> player.getWorld().getSpawnLocation());
         player.teleportAsync(target).whenComplete((ok, failure) -> {
             this.rescuing.remove(player.getUniqueId());
             if (Boolean.TRUE.equals(ok)) {
@@ -64,7 +65,11 @@ public final class SpawnListener implements Listener {
         // The event also fires when leaving the End through the portal, which is not a death.
         if (this.settings.get().respawnAtSpawn()
                 && event.getRespawnReason() == PlayerRespawnEvent.RespawnReason.DEATH) {
-            this.spawn.location().ifPresent(event::setRespawnLocation);
+            spawnOf(event.getPlayer()).ifPresent(event::setRespawnLocation);
         }
+    }
+
+    private Optional<Location> spawnOf(Player player) {
+        return this.places.location(this.places.spawnOf(player));
     }
 }

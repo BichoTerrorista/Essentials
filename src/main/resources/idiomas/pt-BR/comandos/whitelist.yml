@@ -1,0 +1,23 @@
+# /whitelist ligar (on) | desligar (off) | adicionar (add) <nick> | remover (remove) <nick> | listar (list)
+# A lista fica no banco de dados escolhido no começo do config.yml. OPs sempre podem entrar.
+# O estado (ligada/desligada) e a mensagem ficam em "whitelist-ativado" e "whitelist-mensagem", no config.yml.
+# Este comando substitui o /whitelist do Minecraft, que continua em /minecraft:whitelist.
+# Mensagem "" = não envia. Permissão "" = todos.
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+comando: "whitelist"
+outros-nomes: ["wl"]
+ativado: true
+permissoes:
+  usar: "essentials.whitelist"
+mensagens:
+  uso: "&cUse: /{comando} <ligar|desligar|adicionar|remover|listar> [nick]"
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  ativada: "&aWhitelist ativada. Quem não está na lista não consegue entrar."
+  desativada: "&cWhitelist desativada."
+  adicionado: "&a{jogador} foi adicionado à whitelist."
+  ja-adicionado: "&c{jogador} já está na whitelist."
+  removido: "&a{jogador} foi removido da whitelist."
+  nao-esta: "&c{jogador} não está na whitelist."
+  nome-invalido: "&cNick inválido."
+  lista: "&aWhitelist ({quantidade}): &f{jogadores}"
+  lista-vazia: "&cA whitelist está vazia."

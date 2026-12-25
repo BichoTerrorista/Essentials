@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.warp.WarpService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -24,7 +25,7 @@ public final class DelWarpCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Delete a warp";
+        return Language.of("Apaga uma warp", "Delete a warp");
     }
 
     @Override
@@ -35,7 +36,7 @@ public final class DelWarpCommand extends FeatureCommand {
             String key = CommandConfig.allowed(sender, config.usePermission()) ? "uso" : "sem-permissao";
             config.messages().send(sender, key, Placeholder.unparsed("comando", config.name()));
             return 0;
-        }).then(Commands.argument("name", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("name"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(this.warps.names(), builder))
                 .executes(context -> {
                     CommandSender sender = context.getSource().getSender();
@@ -44,7 +45,7 @@ public final class DelWarpCommand extends FeatureCommand {
                         config.messages().send(sender, "sem-permissao");
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "name");
+                    String name = StringArgumentType.getString(context, Language.argument("name"));
                     boolean removed = this.warps.remove(name);
                     config.messages().send(sender, removed ? "removida" : "nao-encontrada",
                             Placeholder.unparsed("warp", WarpService.normalize(name)));

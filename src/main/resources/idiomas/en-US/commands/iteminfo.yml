@@ -1,0 +1,20 @@
+# /iteminfo - shows the information of the item in your hand. Message "" = the line is not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "iteminfo"
+aliases: ["infoitem"]
+enabled: true
+permissions:
+  use: "essentials.iteminfo"
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  no-item: "&cHold an item in your hand."
+  title: "&eItem information:\n"
+  material: "&aMaterial: &f{material}"
+  id: "&aID: &f{id}"
+  data: "&aData: &f{data}"
+  enchantments: "&aEnchantments: &f{enchantments}"
+  nbttags: "&aNBTTags: &f{nbttags}"
+  flags: "&aFlags: &f{flags}"
+  # Text used when the item does not have the information.
+  none: "None"

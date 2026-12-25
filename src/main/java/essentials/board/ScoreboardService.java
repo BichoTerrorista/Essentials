@@ -1,5 +1,6 @@
 package essentials.board;
 
+import essentials.config.Language;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,7 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
-/** The sidebar scoreboard, which is the one of the world the player is in (scoreboard.yml). */
+/** The sidebar scoreboard, which is the one of the world the player is in (sistemas/scoreboard.yml). */
 public final class ScoreboardService implements Listener {
 
     private static final String OBJECTIVE = "essentials";
@@ -80,7 +81,8 @@ public final class ScoreboardService implements Listener {
             return;
         }
         if (!PlayerBoards.supported()) {
-            this.plugin.getSLF4JLogger().warn("This server has no per-player scoreboards: scoreboard.yml is not used");
+            this.plugin.getSLF4JLogger().warn(Language.of("Este servidor não tem scoreboard por jogador: sistemas/scoreboard.yml não é usado",
+                    "This server has no per-player scoreboards: systems/scoreboard.yml is not used"));
             return;
         }
         this.working = true;
@@ -132,17 +134,17 @@ public final class ScoreboardService implements Listener {
             return;
         }
         Scoreboard board = this.boards.of(player);
+        String title = this.text.fill(player, layout.title());
         if (view.board != board || view.objective == null || board.getObjective(OBJECTIVE) == null) {
             clear(view);
             view.board = board;
-            view.title = this.text.fill(player, layout.title());
+            view.title = title;
             view.objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, this.text.parse(view.title));
             view.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             if (current.hideNumbers()) {
                 view.objective.numberFormat(NumberFormat.blank());
             }
         }
-        String title = this.text.fill(player, layout.title());
         if (!title.equals(view.title)) {
             view.objective.displayName(this.text.parse(title));
             view.title = title;

@@ -1,0 +1,18 @@
+# /light - turns infinite night vision on and off.
+# "command" and "aliases" only change after restarting the server.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "light"
+aliases: ["nightvision", "nv"]
+
+permissions:
+  # "" = everyone can use it.
+  use: ""
+
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  enabled: "&aLight turned on."
+  disabled: "&cLight turned off."

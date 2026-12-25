@@ -1,0 +1,120 @@
+# ==========================================================
+#                           MENU
+# ==========================================================
+# Each file in this folder is a menu. To create another, copy this one with another name.
+#
+# Colors: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# placeholders: {player} and the %placeholders% of PlaceholderAPI.
+# Apply the changes with /essentials reload (a new command in "command" needs a server restart)
+
+# Commands that open the menu, separated by |
+# It can be a command of the plugin itself: with "kit" here, /kit opens the menu and /kit <name> still claims the kit.
+# "" = no command: the menu is only opened by the "open:" of another menu.
+command: "cashshop|cashmenu"
+
+# Permission to open it. "" = everyone.
+permission: "essentials.menu.lojacash"
+
+# Title of the menu.
+title: "&8[&6Cash Shop&8] &nShop menu"
+
+# Number of slots: 9, 18, 27, 36, 45 or 54.
+size: 36
+
+# ==========================================================
+#                           ITEMS
+# ==========================================================
+# One block per item. The name of the block is up to you, it just cannot be repeated.
+#
+#   slot            position in the menu, starting at 0
+#   left-click      command of the left click. "" = does nothing
+#   right-click     command of the right click. "" = does nothing
+#   material        name of the item, or the code of a head texture
+#   glow            true = shines as if enchanted
+#   name            name of the item
+#   lore            lines below the name
+#
+# What to put in left-click and right-click:
+#
+#   "/tags"                              the player runs it, with their own permissions
+#   "console: give {player} diamond 1"   the console runs it. The command has no slash
+#   "open: OtherMenu.yml"                opens another menu of this folder, without using a command
+#
+# Texture code: the end of textures.minecraft.net/texture/<code>
+
+items:
+  tags:
+    slot: 10
+    left-click: "/tags"
+    right-click: "/tags"
+    material: "NAME_TAG"
+    name: "&e&lTAG SHOP"
+    glow: true
+    lore:
+      - ""
+      - "&a▸ &lCLICK &7to see the whole shop!"
+
+  keys:
+    slot: 12
+    left-click: "/keyshop"
+    right-click: "/keyshop"
+    material: "ENDER_CHEST"
+    name: "&5&lKEY SHOP"
+    lore:
+      - ""
+      - "&a▸ &lCLICK &7to see the whole shop!"
+
+  specials:
+    slot: 14
+    left-click: "/itemshop"
+    right-click: "/itemshop"
+    material: "DIAMOND_PICKAXE"
+    name: "&b&lSPECIAL ITEMS"
+    glow: true
+    lore:
+      - ""
+      - "&a▸ &lCLICK &7to see the whole shop!"
+
+  misc:
+    slot: 16
+    left-click: "/miscshop"
+    right-click: "/miscshop"
+    material: "WRITTEN_BOOK"
+    name: "&a&lMISCELLANEOUS"
+    glow: true
+    lore:
+      - ""
+      - "&a▸ &lCLICK &7to see the whole shop!"
+
+  messages:
+    slot: 19
+    left-click: "/msgshop"
+    right-click: "/msgshop"
+    material: "WRITABLE_BOOK"
+    name: "&d&lMESSAGES"
+    glow: true
+    lore:
+      - ""
+      - "&a▸ &lCLICK &7to see the whole shop!"
+
+  boosters:
+    slot: 21
+    left-click: ""
+    right-click: ""
+    material: "BLAZE_POWDER"
+    name: "&e&lBOOSTERS"
+    glow: true
+    lore:
+      - ""
+      - "&cComing soon"
+
+  cosmetics:
+    slot: 23
+    left-click: ""
+    right-click: ""
+    material: "ECHO_SHARD"
+    name: "&6&lCOSMETICS"
+    glow: true
+    lore:
+      - ""
+      - "&cComing soon"

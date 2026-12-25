@@ -3,6 +3,7 @@ package essentials.command.light;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.light.LightService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
@@ -20,7 +21,7 @@ public final class LightCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Toggle night vision";
+        return Language.of("Liga ou desliga a visão noturna", "Toggle night vision");
     }
 
     @Override

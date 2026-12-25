@@ -1,0 +1,21 @@
+# /enchant <enchantment> <level> - enchants the item in your hand, without the limits of the game.
+# Replaces the original /enchant, which is still at /minecraft:enchant.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "enchant"
+aliases: ["ench"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.enchant"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <enchantment> <level>"
+  no-item: "&cYou must be holding an item."
+  unknown: "&cUnknown enchantment: {enchantment}."
+  enchanted: "&aItem enchanted with {enchantment} {level}."

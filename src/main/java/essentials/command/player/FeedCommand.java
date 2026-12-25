@@ -3,6 +3,7 @@ package essentials.command.player;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,7 +17,7 @@ public final class FeedCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Fill your food bar";
+        return Language.of("Enche a sua barra de fome", "Fill your food bar");
     }
 
     @Override

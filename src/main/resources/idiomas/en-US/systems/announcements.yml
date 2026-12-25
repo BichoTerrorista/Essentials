@@ -1,0 +1,57 @@
+# ==========================================================
+#                 AUTOMATIC ANNOUNCEMENTS
+# ==========================================================
+# Messages sent to every player from time to time: in the chat, title, action bar and with a sound.
+# With nobody online, nothing is sent and the turn of the announcement is kept.
+#
+# Colors: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# Line break: \nl, /nl or <nl>. Example: "Message\nl another message below"
+# placeholders: {player} (who receives it), {online} and the %placeholders% of PlaceholderAPI.
+# Apply the changes with /essentials reload
+
+# true = sends the announcements; false = turns all of them off.
+enabled: false
+
+# true = random order; false = follows the "order" of each announcement.
+# In both cases an announcement only comes back after all the others were shown, and never twice in a row.
+random: false
+
+# How many seconds between one announcement and the next (300 = 5 minutes).
+interval: 300
+
+# To create another announcement, copy a whole block and change its name (announcement4, announcement5...).
+# Two blocks with the same name do not work, only the last one counts.
+announcements:
+  announcement1:
+    # Position in the queue, from the lowest to the highest. Only used with "random: false".
+    order: 1
+
+    # One line per dash; - "" leaves a blank line in the chat. [] sends nothing in the chat.
+    chat:
+      - ""
+      - "&6&lMY SERVER"
+      - "&fHi &e{player}&f, join our community on &9/discord"
+      - ""
+
+    # Text in the middle of the screen; \nl separates the title from the subtitle. "" does not show it.
+    title: ""
+
+    # Text above the hotbar, in a single line. "" does not show it.
+    actionbar: ""
+
+    # Sound played along, e.g. ENTITY_PLAYER_LEVELUP. "" plays nothing.
+    sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+  announcement2:
+    order: 2
+    chat: []
+    title: "&6&lSHOP\nl &fGet your &bVIP &fand help the server"
+    actionbar: ""
+    sound: "ENTITY_PLAYER_LEVELUP"
+
+  announcement3:
+    order: 3
+    chat: []
+    title: ""
+    actionbar: "&fThere are &a{online} &fplayers online!"
+    sound: ""

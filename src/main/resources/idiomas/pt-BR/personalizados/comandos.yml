@@ -1,0 +1,32 @@
+# Comandos criados por você. Para criar outro, copie o bloco c1 inteiro e troque o nome dele (c2, c3...):
+# dois blocos com o mesmo nome não funcionam, só o último vale.
+#
+# comando: "" desliga o comando. Para ter mais de um nome, separe com |, ex.: "discord|dc".
+# {jogador} = jogador, {argumentos} = o que foi escrito depois do comando. Aceita %placeholders% do PlaceholderAPI
+# nas mensagens.
+#
+# Depois de editar, use /essentials reload. Um nome novo em "comando" só funciona depois de reiniciar.
+comandos:
+  c1:
+    comando: "fazenda"
+    permissao: "" # deixe "" para não usar
+    actionbar: "" # deixe "" para não usar
+    titulo: "" # deixe "" para não usar
+    chat: ""
+    # O mesmo, mas para todos os jogadores online
+    transmissao:
+      # deixe "" para não usar
+      actionbar: ""
+      titulo: ""
+      chat: ""
+    # Comando que o jogador irá ser forçado a enviar ao digitar o /fazenda
+    # Coloque no formato: /<comando>
+    forcar-comando: "/irwarp fazenda" # deixe "" para não usar
+    # Som que será executado, ex: ENTITY_PLAYER_LEVELUP
+    # Deixe "" para não usar
+    som: ""
+    # O comando precisa de um argumento?
+    # Ex: /discord oi amigos
+    precisa-argumento: false
+    # Mensagem enviada quando falta o argumento
+    uso: "&cUse: /fazenda"

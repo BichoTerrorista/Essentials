@@ -1,0 +1,20 @@
+# /iteminfo - mostra as informações do item na mão. Mensagem "" = não envia a linha. Permissão "" = todos.
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+comando: "iteminfo"
+outros-nomes: ["infoitem"]
+ativado: true
+permissoes:
+  usar: "essentials.iteminfo"
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  sem-item: "&cSegure um item na mão."
+  titulo: "&eInformações do item:\n"
+  material: "&aMaterial: &f{material}"
+  id: "&aID: &f{id}"
+  data: "&aData: &f{data}"
+  encantamentos: "&aEncantamentos: &f{encantamentos}"
+  nbttags: "&aNBTTags: &f{nbttags}"
+  flags: "&aFlags: &f{flags}"
+  # Texto usado quando o item não tem a informação.
+  nenhum: "Nenhum"

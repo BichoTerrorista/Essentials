@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.home.HomeService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -25,7 +26,7 @@ public final class DelHomeCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Delete a home";
+        return Language.of("Apaga uma home", "Delete a home");
     }
 
     @Override
@@ -36,7 +37,7 @@ public final class DelHomeCommand extends FeatureCommand {
                 config().messages().send(player, "uso", Placeholder.unparsed("comando", config().name()));
             }
             return 0;
-        }).then(Commands.argument("nome", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("nome"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(context.getSource().getSender() instanceof Player player
                         ? this.homes.names(player.getUniqueId()) : List.of(), builder))
                 .executes(context -> {
@@ -44,7 +45,7 @@ public final class DelHomeCommand extends FeatureCommand {
                     if (player == null) {
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "nome");
+                    String name = StringArgumentType.getString(context, Language.argument("nome"));
                     TagResolver tag = Placeholder.unparsed("home", HomeService.normalize(name));
                     if (!this.homes.remove(player.getUniqueId(), name)) {
                         config().messages().send(player, "nao-encontrada", tag);

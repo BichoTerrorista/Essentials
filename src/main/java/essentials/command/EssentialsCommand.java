@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.Essentials;
 import essentials.config.GeneralSettings;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import org.bukkit.command.CommandSender;
@@ -21,7 +22,8 @@ public final class EssentialsCommand {
         registrar.register(Commands.literal("essentials")
                 .executes(context -> run(context, false))
                 .then(Commands.literal("reload").executes(context -> run(context, true)))
-                .build(), "Reload the Essentials configuration");
+                .then(Commands.literal("recarregar").executes(context -> run(context, true)))
+                .build(), Language.of("Recarrega as configurações do Essentials", "Reload the Essentials configuration"));
     }
 
     private int run(CommandContext<CommandSourceStack> context, boolean reload) {

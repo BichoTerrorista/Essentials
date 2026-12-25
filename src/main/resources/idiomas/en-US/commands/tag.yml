@@ -1,0 +1,25 @@
+# /tag <player> [group] - chooses the tag of a player, which is their LuckPerms group.
+# Without the group, lists every LuckPerms group (from the heaviest to the lightest) as buttons: clicking one
+# sets that group as the only one of the player. Works with the player online or offline.
+# The change is made through the LuckPerms API, with no console command, and reaches the other servers if
+# LuckPerms has its messaging service configured. Needs LuckPerms installed.
+# Message "" = not sent. Permission "" = everyone (not recommended: it changes the group of any player).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "tag"
+aliases: []
+enabled: true
+permissions:
+  use: "essentials.tag"
+messages:
+  usage: "&cUse: /{command} <player> [group]"
+  no-permission: "&cYou do not have permission to use this command."
+  no-luckperms: "&cLuckPerms is not installed, so the tag cannot be changed."
+  player-not-found: "&cPlayer {player} not found."
+  # Placeholders of the lines: {player}, {group} (name of the group), {name} (display name) and {command}.
+  title: "&6Tags of {player} (click to select):"
+  line: " &8▸ <hover:show_text:'&7Set {group} for {player}'><click:run_command:'/{command} {player} {group}'>&e{name}</click></hover>"
+  # The tag the player already has.
+  selected-line: " &a✔ <hover:show_text:'&7Set {group} for {player}'><click:run_command:'/{command} {player} {group}'>&a{name}</click></hover>"
+  group-not-found: "&cThe tag {group} does not exist."
+  set: "&aTag of {player} set to &e{name}&a."
+  error: "&cCould not change the tag. See the console."

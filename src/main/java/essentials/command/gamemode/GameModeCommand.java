@@ -6,15 +6,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.LegacyFormat;
 import essentials.message.MessageStyle;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import java.util.Locale;
 import java.util.Optional;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -47,16 +46,16 @@ public final class GameModeCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Change the gamemode of a player";
+        return Language.of("Muda o modo de jogo de um jogador", "Change the gamemode of a player");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.executes(this::usage)
-                .then(Commands.argument("mode", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("mode"), StringArgumentType.word())
                         .suggests((context, builder) -> suggest(this.modes.suggestions(), builder))
                         .executes(this::self)
-                        .then(Commands.argument("player", StringArgumentType.word())
+                        .then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                                 .suggests((context, builder) -> suggestPlayers(context, builder))
                                 .executes(this::other)));
     }
@@ -82,7 +81,7 @@ public final class GameModeCommand extends FeatureCommand {
             config.messages().send(sender, "sem-permissao");
             return 0;
         }
-        String name = StringArgumentType.getString(context, "player");
+        String name = StringArgumentType.getString(context, Language.argument("player"));
         Player target = visiblePlayer(sender, name);
         if (target == null) {
             config.messages().send(sender, "jogador-offline", Placeholder.unparsed("player", name));
@@ -96,7 +95,7 @@ public final class GameModeCommand extends FeatureCommand {
         CommandSender sender = source.getSender();
         CommandConfig config = config();
         GameModes current = this.modes;
-        Optional<GameMode> resolved = current.resolve(StringArgumentType.getString(context, "mode"));
+        Optional<GameMode> resolved = current.resolve(StringArgumentType.getString(context, Language.argument("mode")));
         if (resolved.isEmpty()) {
             config.messages().send(sender, "uso", Placeholder.unparsed("comando", config.name()));
             return 0;

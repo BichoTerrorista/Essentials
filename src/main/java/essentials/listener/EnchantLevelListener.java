@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
@@ -50,14 +51,11 @@ public final class EnchantLevelListener implements Listener {
 
     /** Rewrites the lines of the item to match its enchantments. @return whether the item changed */
     public boolean update(ItemStack item) {
-        // Runs for every slot that changes: an item without meta (most of them) has nothing to rewrite.
-        if (item == null || item.isEmpty() || !item.hasItemMeta()) {
+        // Runs for every slot that changes: most items are told apart without copying their meta, which is slow.
+        if (item == null || item.isEmpty() || !item.hasItemMeta() || !concerns(item)) {
             return false;
         }
         ItemMeta meta = item.getItemMeta();
-        if (!concerns(meta)) {
-            return false;
-        }
         removeLines(meta);
         writeLines(meta);
         if (meta.equals(item.getItemMeta())) {
@@ -75,9 +73,11 @@ public final class EnchantLevelListener implements Listener {
         }
     }
 
-    private boolean concerns(ItemMeta meta) {
-        return meta.getPersistentDataContainer().has(this.lineCount, PersistentDataType.INTEGER)
-                || needsLines(enchantments(meta));
+    private boolean concerns(ItemStack item) {
+        return item.getPersistentDataContainer().has(this.lineCount, PersistentDataType.INTEGER)
+                || needsLines(item.getEnchantments())
+                // Only the books keep theirs in another place.
+                || item.getType() == Material.ENCHANTED_BOOK && needsLines(enchantments(item.getItemMeta()));
     }
 
     private boolean needsLines(Map<Enchantment, Integer> enchantments) {

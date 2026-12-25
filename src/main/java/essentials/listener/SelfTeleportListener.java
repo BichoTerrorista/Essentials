@@ -2,7 +2,6 @@ package essentials.listener;
 
 import essentials.command.teleport.TpCommand;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
@@ -28,9 +27,13 @@ public final class SelfTeleportListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
+        // Runs for every command typed: only the ones it is about are taken apart.
+        if (!VANILLA.contains(CommandProtectionListener.token(event.getMessage()))) {
+            return;
+        }
         String[] words = event.getMessage().substring(1).trim().split("\\s+");
         // One argument is a destination; two are who moves and the destination.
-        if (words.length < 2 || words.length > 3 || !VANILLA.contains(words[0].toLowerCase(Locale.ROOT))) {
+        if (words.length < 2 || words.length > 3) {
             return;
         }
         Player player = event.getPlayer();

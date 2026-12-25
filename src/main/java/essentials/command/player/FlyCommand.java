@@ -3,6 +3,7 @@ package essentials.command.player;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.function.Predicate;
 import org.bukkit.GameMode;
@@ -26,7 +27,7 @@ public final class FlyCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Toggle flight";
+        return Language.of("Liga ou desliga o voo", "Toggle flight");
     }
 
     @Override

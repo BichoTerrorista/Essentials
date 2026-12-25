@@ -1,0 +1,23 @@
+# /whitelist on | off | add <nick> | remove <nick> | list
+# The list is stored in the database chosen at the start of config.yml. OPs can always join.
+# The state (on/off) and the message are in "whitelist-enabled" and "whitelist-kick-message", in config.yml.
+# This command replaces the Minecraft /whitelist, which is still at /minecraft:whitelist.
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "whitelist"
+aliases: ["wl"]
+enabled: true
+permissions:
+  use: "essentials.whitelist"
+messages:
+  usage: "&cUse: /{command} <on|off|add|remove|list> [nick]"
+  no-permission: "&cYou do not have permission to use this command."
+  enabled: "&aWhitelist on. Those who are not on the list cannot join."
+  disabled: "&cWhitelist off."
+  added: "&a{player} was added to the whitelist."
+  already-added: "&c{player} is already on the whitelist."
+  removed: "&a{player} was removed from the whitelist."
+  not-listed: "&c{player} is not on the whitelist."
+  invalid-name: "&cInvalid nick."
+  list: "&aWhitelist ({amount}): &f{players}"
+  empty-list: "&cThe whitelist is empty."

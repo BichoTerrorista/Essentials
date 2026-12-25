@@ -48,46 +48,54 @@ public record ServerSettings(
     }
 
     static ServerSettings from(YamlConfiguration yaml, Logger logger) {
-        String[] title = yaml.getString("Boas vindas title", "").split("<nl>", 2);
+        String[] title = yaml.getString("boas-vindas-titulo", "").split("<nl>", 2);
         List<Tier> tiers = new ArrayList<>();
-        ConfigurationSection percents = yaml.getConfigurationSection("lose-on-death.percents");
+        ConfigurationSection percents = yaml.getConfigurationSection("perda-ao-morrer.porcentagens");
         if (percents != null) {
             for (String name : percents.getKeys(false)) {
-                String path = "lose-on-death.percents." + name + ".";
+                String path = "perda-ao-morrer.porcentagens." + name + ".";
                 tiers.add(new Tier(
-                        yaml.getInt(path + "order"),
-                        yaml.getString(path + "permission", "").trim(),
-                        Math.clamp(yaml.getDouble(path + "percent"), 0, 100),
-                        text(yaml, path + "message")));
+                        yaml.getInt(path + "ordem"),
+                        yaml.getString(path + "permissao", "").trim(),
+                        Math.clamp(yaml.getDouble(path + "porcentagem"), 0, 100),
+                        text(yaml, path + "mensagem")));
             }
         }
         tiers.sort(Comparator.comparingInt(Tier::order).reversed());
         return new ServerSettings(
-                new Motd(yaml.getBoolean("Motd ativar"), text(yaml, "Motd normal"), text(yaml, "Motd manutencao")),
-                new Slots(yaml.getBoolean("Vagas ativar"), yaml.getInt("Vagas limite"),
-                        yaml.getInt("Vagas reservadas"), text(yaml, "Vagas mensagem")),
-                yaml.getBoolean("Whitelist ativar"),
-                text(yaml, "Whitelist kick mensagem"),
+                new Motd(yaml.getBoolean("motd-ativado"), text(yaml, "motd-normal"), text(yaml, "motd-manutencao")),
+                new Slots(yaml.getBoolean("vagas-ativado"), yaml.getInt("vagas-limite"),
+                        yaml.getInt("vagas-reservadas"), text(yaml, "vagas-mensagem")),
+                yaml.getBoolean("whitelist-ativado"),
+                text(yaml, "whitelist-mensagem"),
                 new Welcome(
                         LegacyFormat.toMiniMessage(title[0]),
                         LegacyFormat.toMiniMessage(title.length > 1 ? title[1] : ""),
-                        text(yaml, "Boas vindas actionbar"),
-                        // A block of text ends with a line break that is not part of the message.
-                        LegacyFormat.toMiniMessage(yaml.getString("Boas vindas chat", "").stripTrailing()),
-                        yaml.getStringList("Boas vindas comandos").stream()
+                        text(yaml, "boas-vindas-actionbar"),
+                        LegacyFormat.toMiniMessage(lines(yaml, "boas-vindas-chat")),
+                        yaml.getStringList("boas-vindas-comandos").stream()
                                 .map(command -> command.trim().replaceFirst("^/", ""))
                                 .filter(command -> !command.isEmpty())
                                 .toList()),
-                names(yaml, "Voar proibidos"),
-                names(yaml, "Regiao voar proibidos"),
-                names(yaml, "WorldExplode blacklist"),
-                RuleSettings.materials(yaml.getStringList("Hat bloqueados"), "Hat bloqueados", logger),
-                new DeathLoss(yaml.getBoolean("lose-on-death.enabled"),
-                        Math.max(0, yaml.getDouble("lose-on-death.max-money")), List.copyOf(tiers)));
+                names(yaml, "voar-mundos-proibidos"),
+                names(yaml, "voar-regioes-proibidas"),
+                names(yaml, "explosao-mundos-protegidos"),
+                RuleSettings.materials(yaml.getStringList("hat-itens-bloqueados"), Language.of("hat-itens-bloqueados", "hat-blocked-items"), logger),
+                new DeathLoss(yaml.getBoolean("perda-ao-morrer.ativado"),
+                        Math.max(0, yaml.getDouble("perda-ao-morrer.maximo")), List.copyOf(tiers)));
     }
 
     private static String text(YamlConfiguration yaml, String key) {
         return LegacyFormat.toMiniMessage(yaml.getString(key, ""));
+    }
+
+    /** One item per line, an empty one being a blank line. Also reads the block of text of earlier versions. */
+    private static String lines(YamlConfiguration yaml, String key) {
+        if (!yaml.isList(key)) {
+            return yaml.getString(key, "").stripTrailing();
+        }
+        List<String> lines = yaml.getStringList(key);
+        return lines.equals(List.of("none")) ? "" : String.join("\n", lines);
     }
 
     private static Set<String> names(YamlConfiguration yaml, String key) {

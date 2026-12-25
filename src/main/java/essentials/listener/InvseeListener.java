@@ -1,7 +1,6 @@
 package essentials.listener;
 
 import essentials.invsee.InvseeHolder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -9,7 +8,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,7 +26,7 @@ public final class InvseeListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof InvseeHolder holder)) {
+        if (!(event.getView().getTopInventory().getHolder(false) instanceof InvseeHolder holder)) {
             return;
         }
         if (!(event.getWhoClicked() instanceof Player viewer) || !holder.editable()) {
@@ -120,22 +118,9 @@ public final class InvseeListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof InvseeHolder
+        if (event.getView().getTopInventory().getHolder(false) instanceof InvseeHolder
                 && event.getRawSlots().stream().anyMatch(slot -> slot < InvseeHolder.SIZE)) {
             event.setCancelled(true);
-        }
-    }
-
-    /** Closed at once: the inventory of who left is already saved. */
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
-            viewer.getScheduler().run(this.plugin, task -> {
-                if (viewer.getOpenInventory().getTopInventory().getHolder() instanceof InvseeHolder holder
-                        && holder.target().equals(event.getPlayer())) {
-                    viewer.closeInventory();
-                }
-            }, () -> { });
         }
     }
 }

@@ -1,5 +1,6 @@
 package essentials.hook;
 
+import essentials.config.Language;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Optional;
 import org.bukkit.OfflinePlayer;
@@ -36,7 +37,8 @@ public final class VaultHook {
                 try {
                     return (double) economy.getMethod("getBalance", OfflinePlayer.class).invoke(provider, player);
                 } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException broken) {
-                    throw new IllegalStateException("Vault balance failed", broken);
+                    throw new IllegalStateException(Language.of("O Vault não respondeu o saldo",
+                    "Vault balance failed"), broken);
                 }
             }
 
@@ -47,7 +49,8 @@ public final class VaultHook {
                             .invoke(provider, player, amount);
                     return (boolean) response.getClass().getMethod("transactionSuccess").invoke(response);
                 } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException broken) {
-                    throw new IllegalStateException("Vault withdraw failed", broken);
+                    throw new IllegalStateException(Language.of("O Vault não conseguiu retirar o dinheiro",
+                    "Vault withdraw failed"), broken);
                 }
             }
         };

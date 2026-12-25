@@ -1,0 +1,17 @@
+# /bigorna - abre uma bigorna virtual, igual à normal (a assinatura "Forjado por" também vale).
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "bigorna"
+outros-nomes: ["anvil"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.bigorna"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  aberta: ""

@@ -5,6 +5,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.inventory.Inventories;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -39,7 +40,7 @@ public final class SkullCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Get a player head";
+        return Language.of("Pega a cabeça de um jogador", "Get a player head");
     }
 
     @Override
@@ -50,14 +51,14 @@ public final class SkullCommand extends FeatureCommand {
                 config().messages().send(player, "uso", Placeholder.unparsed("comando", config().name()));
             }
             return 0;
-        }).then(Commands.argument("owner", StringArgumentType.greedyString())
+        }).then(Commands.argument(Language.argument("owner"), StringArgumentType.greedyString())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
                     if (player == null) {
                         return 0;
                     }
-                    String owner = StringArgumentType.getString(context, "owner").trim();
+                    String owner = StringArgumentType.getString(context, Language.argument("owner")).trim();
                     Matcher texture = TEXTURE.matcher(owner);
                     if (texture.matches()) {
                         giveTexture(player, texture.group(1));

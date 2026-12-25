@@ -1,0 +1,45 @@
+# /online - shows the servers of the network and how many players are online in each one.
+# Works with Velocity: install nothing on it, just keep "bungee-plugin-message-channel = true" in
+# velocity.toml (the default). Without Velocity, shows only the players of this server.
+# Vanished players do not count on this server; on the others Velocity counts everyone.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "online"
+aliases: ["players"]
+
+permissions:
+  # "" = everyone can use it.
+  use: ""
+
+# false = shows only the players of this server.
+show-servers: true
+
+# Servers that neither show nor count, with the name in velocity.toml, e.g. ["login"]. [] = shows all.
+hidden-servers: []
+
+# Name and color of each server in the list: on the left, the name in velocity.toml; on the right, how it shows.
+# One that is not here shows with capital letters: "sky-block" becomes "Sky Block".
+server-names:
+  lobby: "&bLobby"
+  survival: "&aSurvival"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  # Used when only this server is shown.
+  online: "&ePlayers online: &f{amount}"
+  # List of the servers: a blank line, the title, one line per server and the footer. <nl> breaks the line.
+  # {server} = the name above; {amount} = only the number (the total in the title); {players} = one of the three texts at the end.
+  title: " <nl> <gradient:#ffb300:#ffe57f>&lPLAYERS ONLINE</gradient> &7(&f{amount}&7)<nl> "
+  line: "  &8▸ &e{server}&7: {players}"
+  # The server where the player is.
+  current-line: "  &a✔ {server}&7: {players} &8(you are here)"
+  # " " = a blank line; "" = none.
+  footer: " "
+  # How the number of players of each server is written.
+  players-none: "&8empty"
+  players-one: "&f1 &7player"
+  players-many: "&f{amount} &7players"

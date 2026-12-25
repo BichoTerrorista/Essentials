@@ -1,0 +1,72 @@
+# ==========================================================
+#                SCOREBOARD POR MUNDO
+# ==========================================================
+# O scoreboard lateral muda conforme o mundo em que o jogador está.
+# Cada mundo pode ter o próprio título e as próprias linhas; o mundo que não está
+# na seção mundos usa o padrao.
+#
+# Cores: &0..&f  &l &o &n &m &k   |   hexadecimal: &#RRGGBB
+# Degradê: <#FFA600>texto</#DBDBDB> ou <gradient:#FFA600:#DBDBDB>texto</gradient>
+# Placeholders: {jogador}, {online}, {ping} e {mundo}.
+# Com o PlaceholderAPI instalado, qualquer %placeholder% dele também funciona.
+# Aplique as alterações com /essentials reload
+
+# Liga o scoreboard lateral.
+ativado: true
+
+# De quantos em quantos ticks (20 = 1 segundo) o scoreboard é atualizado.
+atualizar-ticks: 20
+
+# Esconde os números vermelhos à direita das linhas.
+ocultar-numeros: true
+
+# Scoreboard dos mundos que não estão na seção mundos.
+# titulo: título do scoreboard.
+# linhas: linhas de cima para baixo (no máximo 15).
+padrao:
+  titulo: "<#FFA600>&lMEU SERVIDOR</#DBDBDB>"
+  linhas:
+    - ""
+    - "&f► Olá, {jogador}"
+    - ""
+    - "&fMundo: &e{mundo}"
+    - "&fOnline: &a{online}"
+    - ""
+    - "   &6&nloja.meuservidor.com"
+
+# Mundos com scoreboard próprio: o nome da pasta do mundo (maiúsculas não importam).
+# Em cada mundo, titulo e linhas que faltarem vêm do padrao.
+# Para um mundo usar o padrao, é só apagar a seção dele.
+mundos:
+  world:
+    titulo: "<#55FF55>&lSOBREVIVÊNCIA</#00AA00>"
+    linhas:
+      - ""
+      - "&f► {jogador}"
+      - ""
+      - "&fPing: &a{ping}ms"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nloja.meuservidor.com"
+
+  world_nether:
+    titulo: "<#FF5555>&lNETHER</#AA0000>"
+    linhas:
+      - ""
+      - "&f► {jogador}"
+      - ""
+      - "&cCuidado com os mobs!"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nloja.meuservidor.com"
+
+  world_the_end:
+    titulo: "<#FF55FF>&lEND</#AA00AA>"
+    linhas:
+      - ""
+      - "&f► {jogador}"
+      - ""
+      - "&dBoa sorte contra o dragão!"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nloja.meuservidor.com"

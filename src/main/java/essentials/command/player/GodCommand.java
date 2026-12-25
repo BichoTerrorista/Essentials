@@ -3,6 +3,7 @@ package essentials.command.player;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -33,7 +34,7 @@ public final class GodCommand extends FeatureCommand implements Listener {
 
     @Override
     protected String description() {
-        return "Toggle invincibility";
+        return Language.of("Liga ou desliga a invencibilidade", "Toggle invincibility");
     }
 
     @Override

@@ -1,0 +1,27 @@
+# ==========================================================
+#                            KIT
+# ==========================================================
+# O nome do kit é o nome deste arquivo.
+# Dentro do jogo: /editarkit items <nome>, /editarkit display <nome> <display> e /editarkit delay <nome> <tempo>
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# Aplique as alterações com /essentials reload
+
+# Nome do kit, só para identificar o arquivo.
+Name: ""
+
+# Nome mostrado aos jogadores. Aceita cores.
+Display: ""
+
+# Permissão para pegar o kit. "" = todos.
+Permission: ""
+
+# Espera para pegar de novo, em segundos (86400 = 1 dia). Também aceita "30min", "12h", "1d" ou "1m" (1 mês).
+# 0 = sem espera.
+Delay: 0
+
+# Quando o kit foi criado. Preenchido pelo plugin; não altere.
+Criado: 0
+
+# Os itens, um por linha. O jeito mais fácil de mudar é no jogo, com /editarkit items <nome>
+Items: []

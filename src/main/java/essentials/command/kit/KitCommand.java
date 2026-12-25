@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.kit.Durations;
 import essentials.kit.Kit;
 import essentials.kit.KitClaims;
@@ -55,7 +56,7 @@ public final class KitCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Claim a kit";
+        return Language.of("Pega um kit", "Claim a kit");
     }
 
     @Override
@@ -72,7 +73,7 @@ public final class KitCommand extends FeatureCommand {
                         Placeholder.unparsed("kits", String.join(", ", own)));
             }
             return 0;
-        }).then(Commands.argument("kit", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("kit"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(context.getSource().getSender() instanceof Player player
                         ? available(player) : this.kits.names(), builder))
                 .executes(context -> {
@@ -80,7 +81,7 @@ public final class KitCommand extends FeatureCommand {
                     if (player == null) {
                         return 0;
                     }
-                    return claim(player, StringArgumentType.getString(context, "kit"));
+                    return claim(player, StringArgumentType.getString(context, Language.argument("kit")));
                 }));
     }
 

@@ -21,6 +21,7 @@ public record GeneralSettings(
         CommandProtectionSettings commandProtection,
         Set<String> homeBlockedWorlds,
         ServerSettings server,
+        ElevatorSettings elevator,
         String adminPermission,
         Messages messages) {
 
@@ -30,19 +31,20 @@ public record GeneralSettings(
         String admin = yaml.getString("permissao-admin", DEFAULT_ADMIN_PERMISSION);
         // Unlike the commands, reloading is never open to everyone.
         return new GeneralSettings(
-                yaml.getBoolean("Spawn teleportar ao entrar"),
-                yaml.getBoolean("Spawn voltar ao morrer"),
-                yaml.getBoolean("Antivoid ativar", true),
-                yaml.getDouble("Antivoid altura minima", -64D),
-                yaml.getBoolean("NoRespawnScreen"),
-                yaml.getBoolean("Luz ativar ao entrar"),
+                yaml.getBoolean("spawn-ao-entrar"),
+                yaml.getBoolean("spawn-ao-morrer"),
+                yaml.getBoolean("antivoid-ativado", true),
+                yaml.getDouble("antivoid-altura-minima", -64D),
+                yaml.getBoolean("renascer-sem-tela"),
+                yaml.getBoolean("luz-ao-entrar"),
                 RuleSettings.from(yaml, logger),
                 CommandProtectionSettings.from(yaml),
-                yaml.getStringList("Home blacklist world").stream()
+                yaml.getStringList("home-mundos-proibidos").stream()
                         .map(world -> world.trim().toLowerCase(Locale.ROOT))
                         .collect(Collectors.toUnmodifiableSet()),
                 ServerSettings.from(yaml, logger),
+                ElevatorSettings.from(yaml, logger),
                 admin.isBlank() ? DEFAULT_ADMIN_PERMISSION : admin,
-                Messages.prefixed(yaml, "Mensagem ", new MessageStyle(placeholders)));
+                Messages.prefixed(yaml, "mensagem-", new MessageStyle(placeholders)));
     }
 }

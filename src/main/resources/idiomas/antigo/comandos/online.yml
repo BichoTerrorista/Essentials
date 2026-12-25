@@ -1,0 +1,45 @@
+# /online - mostra os servidores da rede e quantos jogadores estão online em cada um.
+# Funciona com o Velocity: não instale nada nele, só deixe "bungee-plugin-message-channel = true" no
+# velocity.toml (já vem assim). Sem Velocity, mostra só os jogadores deste servidor.
+# Quem está no vanish não conta neste servidor; nos outros o Velocity conta todos.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "online"
+aliases: ["jogadores"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: ""
+
+# false = mostra só os jogadores deste servidor.
+mostrar-servidores: true
+
+# Servidores que não aparecem nem contam, com o nome do velocity.toml, ex.: ["login"]. [] = mostra todos.
+servidores-ocultos: []
+
+# Nome e cor de cada servidor na lista: à esquerda, o nome do velocity.toml; à direita, como ele aparece.
+# Quem não estiver aqui aparece com letras maiúsculas: "sky-block" vira "Sky Block".
+nomes-dos-servidores:
+  lobby: "&bLobby"
+  survival: "&aSurvival"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  # Usada quando só este servidor é mostrado.
+  online: "&eHá &f{quantidade} &ejogadores online."
+  # Lista dos servidores: linha em branco, título, uma linha por servidor e o rodapé. <nl> quebra a linha.
+  # {servidor} = o nome de cima; {quantidade} = só o número (no título, o total); {jogadores} = um dos três textos do fim.
+  titulo: " <nl> <gradient:#ffb300:#ffe57f>&lJOGADORES ONLINE</gradient> &7(&f{quantidade}&7)<nl> "
+  linha: "  &8▸ &e{servidor}&7: {jogadores}"
+  # O servidor onde o jogador está.
+  linha-atual: "  &a✔ {servidor}&7: {jogadores} &8(você está aqui)"
+  # " " = linha em branco; "" = nenhuma.
+  rodape: " "
+  # Como a quantidade de jogadores de cada servidor é escrita.
+  jogadores-nenhum: "&8vazio"
+  jogadores-um: "&f1 &7jogador"
+  jogadores-varios: "&f{quantidade} &7jogadores"

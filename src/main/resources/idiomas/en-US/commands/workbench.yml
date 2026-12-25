@@ -1,0 +1,17 @@
+# /workbench - opens a virtual crafting table (the blocked crafts still apply).
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "workbench"
+aliases: ["craft", "wb"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.workbench"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  opened: ""

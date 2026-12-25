@@ -1,8 +1,11 @@
 package essentials.whitelist;
 
+import essentials.config.Dictionary;
+import essentials.config.Language;
 import essentials.config.YamlText;
 import essentials.storage.BackgroundWriter;
 import essentials.storage.Database;
+import essentials.storage.SafeFiles;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,7 +25,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 /**
  * Who may join while the whitelist is on. The names are kept in the table "whitelist" of the database, read
  * on startup and kept in memory, so the login thread never waits for the disk; whether it is on is
- * "Whitelist ativar" of config.yml.
+ * "whitelist-ativado" of config.yml.
  */
 public final class WhitelistService {
 
@@ -31,6 +34,8 @@ public final class WhitelistService {
     }
 
     private final JavaPlugin plugin;
+    /** Name in config.yml of the option that turns it on. */
+    private final String option;
     private final BackgroundWriter writer;
     private volatile State state = new State(false, Set.of());
     private Database database;
@@ -39,6 +44,7 @@ public final class WhitelistService {
 
     public WhitelistService(JavaPlugin plugin, BackgroundWriter writer) {
         this.plugin = plugin;
+        this.option = Dictionary.of(plugin, "config.yml").active("whitelist-ativado");
         this.writer = writer;
     }
 
@@ -60,7 +66,8 @@ public final class WhitelistService {
                 return null;
             });
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not read the whitelist", exception);
+            throw new IllegalStateException(Language.of("Não foi possível ler a whitelist",
+                    "Could not read the whitelist"), exception);
         }
         if (database.mysql()) {
             // Another server sharing the database may have changed the list.
@@ -69,7 +76,8 @@ public final class WhitelistService {
                         refresh(readAll(connection));
                         return null;
                     }).exceptionally(exception -> {
-                        this.plugin.getSLF4JLogger().error("Could not refresh the whitelist.", exception);
+                        this.plugin.getSLF4JLogger().error(Language.of("Não foi possível atualizar a whitelist.",
+                    "Could not refresh the whitelist."), exception);
                         return null;
                     }), 30, 30, TimeUnit.SECONDS);
         }
@@ -104,9 +112,10 @@ public final class WhitelistService {
         this.writer.run(() -> {
             try {
                 String text = Files.readString(file.toPath());
-                Files.writeString(file.toPath(), YamlText.set(text, "Whitelist ativar", on));
+                SafeFiles.write(file.toPath(), YamlText.set(text, this.option, on));
             } catch (IOException exception) {
-                this.plugin.getSLF4JLogger().error("Could not write the whitelist state into config.yml", exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível escrever o estado da whitelist no config.yml",
+                    "Could not write the whitelist state into config.yml"), exception);
             }
         });
     }
@@ -137,7 +146,8 @@ public final class WhitelistService {
             }
             return null;
         }).exceptionally(exception -> {
-            this.plugin.getSLF4JLogger().error("Could not save the whitelist.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível salvar a whitelist.",
+                    "Could not save the whitelist."), exception);
             return null;
         });
         return true;
@@ -164,7 +174,8 @@ public final class WhitelistService {
         try {
             yaml.load(file);
         } catch (IOException | InvalidConfigurationException exception) {
-            this.plugin.getSLF4JLogger().error("whitelist.yml is invalid; fix it and restart.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("whitelist.yml é inválido; corrija e reinicie o servidor.",
+                    "whitelist.yml is invalid; fix it and restart."), exception);
             this.locked = true;
             return;
         }
@@ -179,7 +190,8 @@ public final class WhitelistService {
             Files.move(file.toPath(), file.toPath().resolveSibling("whitelist.yml.importado"),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException exception) {
-            this.plugin.getSLF4JLogger().error("Could not rename whitelist.yml after importing it.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível renomear whitelist.yml depois de importar.",
+                    "Could not rename whitelist.yml after importing it."), exception);
         }
     }
 

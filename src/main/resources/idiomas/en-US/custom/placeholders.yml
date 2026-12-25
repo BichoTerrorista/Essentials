@@ -1,0 +1,16 @@
+# Placeholders made by you, to use in any plugin that accepts PlaceholderAPI (which must be
+# installed). To create another, copy the custom1 block and change its name (custom2, custom3...).
+#
+# After editing, use /essentials reload.
+placeholders:
+  custom1:
+    # The format will be: %essentials_<name>%
+    # For example: %essentials_flight_status%
+    name: "flight_status"
+    # Placeholder that decides which of the two texts is shown. This one is only an example: it shows whether the player is flying
+    # (needs the Player expansion: /papi ecloud download Player)
+    source: "%player_is_flying%"
+    # When the "source" is empty, false or no, or when its plugin is not installed
+    text-empty: "&7On the ground"
+    # When the "source" has any other value. Both texts also accept %placeholders%
+    text-filled: "&aFlying"

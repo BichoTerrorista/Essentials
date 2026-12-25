@@ -1,9 +1,12 @@
 package essentials.warp;
 
+import essentials.config.CommentedFile;
+import essentials.config.Language;
 import essentials.storage.BackgroundWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,6 +33,7 @@ public final class WarpService {
     /** Warps whose file is still being deleted in the background: their name may already be used again. */
     private final Set<String> deleting = ConcurrentHashMap.newKeySet();
     private final File folder;
+    private final CommentedFile model;
     private final Map<String, Warp> warps = new ConcurrentHashMap<>();
     private final Map<String, File> files = new ConcurrentHashMap<>();
     /** What /setwarp writes in a new file; {@code {warp}} in the permission is the name. */
@@ -39,6 +43,12 @@ public final class WarpService {
         this.writer = writer;
         this.plugin = plugin;
         this.folder = new File(plugin.getDataFolder(), "warps");
+        this.model = CommentedFile.warp(plugin);
+    }
+
+    /** Writes the files of earlier versions as the new ones, in the language in use; call once on startup. */
+    public void updateFiles() {
+        this.model.update(this.folder, this.plugin.getSLF4JLogger());
     }
 
     public void template(Warp value) {
@@ -67,29 +77,31 @@ public final class WarpService {
             String name = normalize(file.getName().substring(0, file.getName().length() - 4));
             if (!validName(name)) {
                 this.plugin.getSLF4JLogger().warn(
-                        "warps/{} ignored: use only letters, numbers, _ and - in the name.", file.getName());
+                        Language.of("warps/{} ignorado: use só letras, números, _ e - no nome.",
+                    "warps/{} ignored: use only letters, numbers, _ and - in the name."), file.getName());
                 continue;
             }
             try {
                 this.warps.put(name, read(file, name));
                 this.files.put(name, file);
             } catch (IOException | InvalidConfigurationException exception) {
-                this.plugin.getSLF4JLogger().error("Could not load warps/{}.", file.getName(), exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível carregar warps/{}.",
+                    "Could not load warps/{}."), file.getName(), exception);
             }
         }
     }
 
-    private static Warp read(File file, String name) throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(file);
-        String location = yaml.getString("Location", "");
+    private Warp read(File file, String name) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = this.model.read(file);
+        String location = yaml.getString("local", "");
         if (coordinates(location) == null) {
-            throw new InvalidConfigurationException("Location must be world;x;y;z;yaw;pitch, got: " + location);
+            throw new InvalidConfigurationException(Language.of("local precisa ser mundo;x;y;z;yaw;pitch, está: ",
+                    "location must be world;x;y;z;yaw;pitch, it is: ") + location);
         }
-        return new Warp(name, yaml.getString("Permission", "").trim(), yaml.getString("Chat", ""),
-                yaml.getString("Title", ""), yaml.getString("Actionbar", ""), location,
-                yaml.getString("Sound", "NONE"), yaml.getString("Particula", "NONE"),
-                Math.clamp(yaml.getInt("Tempo", 0), 0, 3600));
+        return new Warp(name, yaml.getString("permissao", "").trim(), yaml.getString("chat", ""),
+                yaml.getString("titulo", ""), yaml.getString("actionbar", ""), location,
+                yaml.getString("som", "NONE"), yaml.getString("particula", "NONE"),
+                Math.clamp(yaml.getInt("espera", 0), 0, 3600));
     }
 
     /** @return x, y, z, yaw and pitch of a location line, or {@code null} when it is not one */
@@ -167,7 +179,8 @@ public final class WarpService {
             try {
                 Files.deleteIfExists(file.toPath());
             } catch (IOException exception) {
-                this.plugin.getSLF4JLogger().error("Could not delete {}.", file, exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível apagar {}.",
+                    "Could not delete {}."), file, exception);
             } finally {
                 this.deleting.remove(key);
             }
@@ -177,23 +190,23 @@ public final class WarpService {
 
     private boolean save(Warp warp) {
         File file = this.files.getOrDefault(warp.name(), new File(this.folder, warp.name() + ".yml"));
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.options().width(Integer.MAX_VALUE);
-        yaml.set("Name", warp.name());
-        yaml.set("Permission", warp.permission());
-        yaml.set("Chat", warp.chat());
-        yaml.set("Title", warp.title());
-        yaml.set("Actionbar", warp.actionbar());
-        yaml.set("Location", warp.location());
-        yaml.set("Sound", warp.sound());
-        yaml.set("Particula", warp.particle());
-        yaml.set("Tempo", warp.delay());
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("nome", warp.name());
+        values.put("permissao", warp.permission());
+        values.put("chat", warp.chat());
+        values.put("titulo", warp.title());
+        values.put("actionbar", warp.actionbar());
+        values.put("local", warp.location());
+        values.put("som", warp.sound());
+        values.put("particula", warp.particle());
+        values.put("espera", warp.delay());
         // Written in the background, in order: the server thread does not wait for the disk.
         this.writer.run(() -> {
             try {
-                yaml.save(file);
+                this.model.write(file.toPath(), values);
             } catch (IOException exception) {
-                this.plugin.getSLF4JLogger().error("Could not save {}.", file, exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível salvar {}.",
+                    "Could not save {}."), file, exception);
             }
         });
         this.warps.put(warp.name(), warp);
@@ -225,7 +238,8 @@ public final class WarpService {
                 Files.move(old.toPath(), old.toPath().resolveSibling("warps.yml.importado"));
             }
         } catch (IOException | InvalidConfigurationException exception) {
-            this.plugin.getSLF4JLogger().error("Could not import warps.yml.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível importar warps.yml.",
+                    "Could not import warps.yml."), exception);
         }
     }
 }

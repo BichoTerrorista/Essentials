@@ -1,0 +1,48 @@
+# Game mode command: /gm <mode> [player]
+#
+# "enabled", "permissions", "messages" and "modes" are applied with /essentials reload.
+# Changes to "command" and "aliases" (and enabling a command that was disabled at startup)
+# only take effect after restarting the server.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# false = the command is not registered.
+enabled: true
+
+# Main name, without the slash.
+command: "gm"
+
+# Other names for the same command. Use [] for none.
+aliases:
+  - "gamemode"
+
+permissions:
+  # "" = no permission: everyone can use it.
+  # Change your own game mode.
+  use: "essentials.gamemode"
+  # Change the mode of another player (also requires the "use" permission).
+  others: "essentials.gamemode.outros"
+
+# Placeholders:  {command} {player} {mode}. An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+messages:
+  no-permission: "&cYou need the rank &2Moderator &cor higher to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} [game mode]."
+  player-offline: "&cThis player is not online."
+  mode-changed: "&eGame mode changed to {mode}."
+  mode-changed-other: "&eGame mode of {player} changed to {mode}."
+
+# name      = text shown in the place of {mode}
+# shortcuts = what can be typed after the command (TAB suggests the first two)
+modes:
+  survival:
+    name: "Survival"
+    shortcuts: ["0", "s", "survival"]
+  creative:
+    name: "Creative"
+    shortcuts: ["1", "c", "creative"]
+  adventure:
+    name: "Adventure"
+    shortcuts: ["2", "a", "adventure"]
+  spectator:
+    name: "Spectator"
+    shortcuts: ["3", "sp", "spectator"]

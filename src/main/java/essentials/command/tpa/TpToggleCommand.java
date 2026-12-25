@@ -3,6 +3,7 @@ package essentials.command.tpa;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.storage.PlayerPrefs;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
@@ -26,7 +27,7 @@ public final class TpToggleCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Stop or resume receiving teleport requests";
+        return Language.of("Para ou volta a receber pedidos de teleporte", "Stop or resume receiving teleport requests");
     }
 
     @Override

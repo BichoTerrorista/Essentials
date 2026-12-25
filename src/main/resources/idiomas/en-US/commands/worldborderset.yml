@@ -1,0 +1,14 @@
+# /worldborderset <world> <size> <x> <z> <time>
+# size = width of the border; x z = center; time = seconds until it reaches the size (0 = right away).
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "worldborderset"
+aliases: ["setborder"]
+enabled: true
+permissions:
+  use: "essentials.worldborderset"
+messages:
+  usage: "&cUse: /{command} <world> <size> <x> <z> <time>"
+  no-permission: "&cYou do not have permission to use this command."
+  world-not-found: "&cThe world {world} does not exist."
+  set: "&aBorder of the world &f{world} &aset: size &f{size}&a, center &f{x}, {z}&a, time &f{time}s&a."

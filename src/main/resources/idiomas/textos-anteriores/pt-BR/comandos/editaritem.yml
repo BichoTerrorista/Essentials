@@ -1,0 +1,35 @@
+# Textos que vinham com o plugin e mudaram: quem ainda os tem recebe os atuais; os escritos pelo servidor ficam.
+mensagens:
+  titulo: "&a* Comandos disponíveis:"
+renomear:
+  mensagens:
+    ajuda: "&a/editaritem renomear &7- Renomeie o item que estiver segurando."
+    uso: "&cUtilize: /editaritem renomear <nome>"
+brilho:
+  mensagens:
+    ajuda: "&a/editaritem brilho &7- Deixe o item que estiver segurando brilhando."
+adicionarlore:
+  mensagens:
+    ajuda: "&a/editaritem adicionarlore &7- Adicione uma descrição ao item."
+    uso: "&cUtilize: /editaritem adicionarlore <texto>"
+removerlore:
+  mensagens:
+    ajuda: "&a/editaritem removerlore &7- Remove a descrição de um item."
+inquebravel:
+  mensagens:
+    ajuda: "&a/editaritem inquebravel &7- Torna o item inquebrável."
+quantia:
+  mensagens:
+    ajuda: "&a/editaritem quantia &7- Altera a quantia de um item."
+    uso: "&cUtilize: /editaritem quantia <número>"
+esconderatributos:
+  mensagens:
+    ajuda: "&a/editaritem esconderatributos &7- Esconde os atributos de um item."
+adicionarflag:
+  mensagens:
+    ajuda: "&a/editaritem adicionarflag &7- Adiciona uma flag a um item."
+    uso: "&cUtilize: /editaritem adicionarflag <flag>"
+removerflag:
+  mensagens:
+    ajuda: "&a/editaritem removerflag &7- Remove uma flag de um item."
+    uso: "&cUtilize: /editaritem removerflag <flag>"

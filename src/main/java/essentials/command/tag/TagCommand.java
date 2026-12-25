@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.List;
@@ -40,17 +41,17 @@ public final class TagCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Choose the tag (LuckPerms group) of a player";
+        return Language.of("Escolhe a tag (grupo do LuckPerms) de um jogador", "Choose the tag (LuckPerms group) of a player");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
-        root.executes(this::usage).then(Commands.argument("player", StringArgumentType.word())
+        root.executes(this::usage).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests(FeatureCommand::suggestPlayers)
                 .executes(context -> run(context, null))
-                .then(Commands.argument("grupo", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("grupo"), StringArgumentType.word())
                         .suggests((context, builder) -> suggest(groupNames(), builder))
-                        .executes(context -> run(context, StringArgumentType.getString(context, "grupo")))));
+                        .executes(context -> run(context, StringArgumentType.getString(context, Language.argument("grupo"))))));
     }
 
     private int usage(CommandContext<CommandSourceStack> context) {
@@ -69,7 +70,8 @@ public final class TagCommand extends FeatureCommand {
                 current = new TagService(LuckPermsProvider.get());
                 this.service = current;
             } catch (IllegalStateException | LinkageError unavailable) {
-                this.plugin.getSLF4JLogger().warn("LuckPerms could not be used by /tag: {}", unavailable.toString());
+                this.plugin.getSLF4JLogger().warn(Language.of("O LuckPerms não pôde ser usado pelo /tag: {}",
+                    "LuckPerms could not be used by /tag: {}"), unavailable.toString());
             }
         }
         return current;
@@ -91,7 +93,7 @@ public final class TagCommand extends FeatureCommand {
             current.messages().send(sender, "sem-permissao");
             return 0;
         }
-        String typed = StringArgumentType.getString(context, "player");
+        String typed = StringArgumentType.getString(context, Language.argument("player"));
         if (!PLAYER_NAME.matcher(typed).matches() || (groupName != null && !GROUP_NAME.matcher(groupName).matches())) {
             return usage(context);
         }
@@ -117,7 +119,8 @@ public final class TagCommand extends FeatureCommand {
             }
             return groupName == null ? list(luckPerms, sender, id, name) : set(luckPerms, sender, id, name, groupName);
         }).exceptionally(error -> {
-            this.plugin.getSLF4JLogger().error("/tag failed for {}", name, error);
+            this.plugin.getSLF4JLogger().error(Language.of("/tag falhou para {}",
+                    "/tag failed for {}"), name, error);
             current.messages().send(sender, "erro");
             return null;
         });

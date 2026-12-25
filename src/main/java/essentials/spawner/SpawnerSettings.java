@@ -18,7 +18,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.permissions.Permissible;
 
-/** Immutable snapshot of spawner.yml. */
+/** Immutable snapshot of sistemas/spawner.yml. */
 public record SpawnerSettings(
         boolean customSkull,
         String url,
@@ -31,7 +31,7 @@ public record SpawnerSettings(
         Map<EntityType, String> names,
         Map<EntityType, String> textures) {
 
-    /** A tier of "Chances": how likely the holder of the permission is to get the spawner back. */
+    /** A tier of "chances": how likely the holder of the permission is to get the spawner back. */
     public record Chance(int order, String permission, double percent, Messages messages) {
     }
 
@@ -50,33 +50,33 @@ public record SpawnerSettings(
      */
     public static SpawnerSettings from(YamlConfiguration yaml, YamlConfiguration bundled, MessageStyle style) {
         List<Chance> chances = new ArrayList<>();
-        ConfigurationSection tiers = yaml.getConfigurationSection("Chances");
+        ConfigurationSection tiers = yaml.getConfigurationSection("chances");
         if (tiers != null) {
             for (String tier : tiers.getKeys(false)) {
                 if (!tiers.isConfigurationSection(tier)) {
-                    continue; // "Ativar" is the switch of the section, not a tier
+                    continue; // "ativado" is the switch of the section, not a tier
                 }
-                String path = "Chances." + tier + ".";
+                String path = "chances." + tier + ".";
                 chances.add(new Chance(
-                        yaml.getInt(path + "Ordem"),
-                        yaml.getString(path + "Permissao", "").trim(),
-                        yaml.getDouble(path + "Chance"),
-                        Messages.from(yaml, path + "Msg", style)));
+                        yaml.getInt(path + "ordem"),
+                        yaml.getString(path + "permissao", "").trim(),
+                        yaml.getDouble(path + "chance"),
+                        Messages.from(yaml, path + "mensagem", style)));
             }
         }
         chances.sort(Comparator.comparingInt(Chance::order).reversed());
-        Material material = Material.matchMaterial(yaml.getString("Item.ID", ""));
+        Material material = Material.matchMaterial(yaml.getString("item.material", ""));
         return new SpawnerSettings(
-                yaml.getBoolean("Item.CustomSkull"),
-                yaml.getString("Item.URL", "{url}"),
+                yaml.getBoolean("item.cabeca-personalizada"),
+                yaml.getString("item.url", "{url}"),
                 material == null || material.isAir() || !material.isItem() ? Material.SPAWNER : material,
-                yaml.getBoolean("Item.Glow"),
-                yaml.getStringList("Item.Lore").stream().map(LegacyFormat::toMiniMessage).toList(),
-                Messages.from(yaml, "Item", style),
-                yaml.getBoolean("Chances.Ativar"),
+                yaml.getBoolean("item.brilho"),
+                yaml.getStringList("item.descricao").stream().map(LegacyFormat::toMiniMessage).toList(),
+                Messages.from(yaml, "item", style),
+                yaml.getBoolean("chances.ativado"),
                 List.copyOf(chances),
-                byType(bundled, yaml, "Nomes"),
-                byType(bundled, yaml, "URLs"));
+                byType(bundled, yaml, "nomes"),
+                byType(bundled, yaml, "urls"));
     }
 
     /** Reads "TYPE:value" lines, the server's over the bundled ones; unknown types are skipped. */
@@ -108,7 +108,7 @@ public record SpawnerSettings(
         return type != EntityType.ARMOR_STAND && type != EntityType.PLAYER && type.isSpawnable() && type.isAlive();
     }
 
-    /** Also takes the translated name of "Nomes", such as "Vaca". */
+    /** Also takes the translated name of "nomes", such as "Vaca". */
     public Optional<EntityType> find(String name) {
         return type(name).or(() -> this.names.entrySet().stream()
                 .filter(entry -> entry.getValue().equalsIgnoreCase(name.trim()))
@@ -131,7 +131,7 @@ public record SpawnerSettings(
         return matcher.matches() ? Optional.of(matcher.group(1)) : Optional.empty();
     }
 
-    /** The tier with the highest "Ordem" among those the player has. */
+    /** The tier with the highest "ordem" among those the player has. */
     public Optional<Chance> chance(Permissible player) {
         return this.chances.stream()
                 .filter(chance -> chance.permission().isEmpty() || player.hasPermission(chance.permission()))

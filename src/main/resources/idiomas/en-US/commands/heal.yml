@@ -1,0 +1,17 @@
+# /heal - fills the health of the player and puts out the fire.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "heal"
+aliases: ["cure"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.heal"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  healed: "&aYour health was restored."

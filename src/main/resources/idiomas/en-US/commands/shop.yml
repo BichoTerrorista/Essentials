@@ -1,0 +1,55 @@
+# /shop, /vip, /setshop and /setvipshop.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# Permission "" = everyone can use it (not recommended for the commands that set the places).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# /shop
+shop:
+  enabled: true
+  command: "shop"
+  aliases: ["goshop"]
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    shop-not-set: "&cThe shop was not set yet."
+    teleported: "&eYou were teleported to the shop."
+
+# /vip  takes to the VIP shop. To let everyone go, leave the permission as "".
+vip:
+  enabled: true
+  command: "vip"
+  aliases: ["vipshop"]
+  permissions:
+    use: "essentials.vip"
+  messages:
+    no-permission: "&cThe VIP shop is only for VIP players."
+    players-only: "&cOnly players can use this command."
+    shop-not-set: "&cThe VIP shop was not set yet."
+    teleported: "&eYou were teleported to the VIP shop."
+
+# /setshop  the shop becomes the place where you are, facing where you look.
+setshop:
+  enabled: true
+  command: "setshop"
+  aliases: ["defineshop"]
+  permissions:
+    use: "essentials.setloja"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    shop-set: "&aShop set at your position."
+
+# /setvipshop  the same, for the VIP shop.
+setvipshop:
+  enabled: true
+  command: "setvipshop"
+  aliases: ["definevipshop"]
+  permissions:
+    use: "essentials.setlojavip"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    shop-set: "&aVIP shop set at your position."

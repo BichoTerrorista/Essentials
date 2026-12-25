@@ -3,6 +3,7 @@ package essentials.command.item;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.inventory.Inventories;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,7 +22,7 @@ public final class GiveAllCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Give the item in your hand to everyone";
+        return Language.of("Dá o item da sua mão para todos", "Give the item in your hand to everyone");
     }
 
     @Override

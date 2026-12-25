@@ -39,13 +39,13 @@ public record CommandProtectionSettings(
 
     static CommandProtectionSettings from(YamlConfiguration yaml) {
         return new CommandProtectionSettings(
-                yaml.getBoolean("Protecao comandos ativar"),
-                yaml.getBoolean("Protecao comandos staff ativar", true),
-                yaml.getString("Protecao comandos staff permissao", "essentials.comandos.staff").trim(),
-                rules(yaml.getStringList("Protecao comandos permitidos"), yaml.getStringList("Protecao comandos plugins")),
-                rules(yaml.getStringList("Protecao comandos staff permitidos"),
-                        yaml.getStringList("Protecao comandos staff plugins")),
-                rules(yaml.getStringList("Protecao comandos bloqueados"), List.of()));
+                yaml.getBoolean("protecao-comandos-ativado"),
+                yaml.getBoolean("protecao-comandos-staff-ativado", true),
+                yaml.getString("protecao-comandos-staff-permissao", "essentials.comandos.staff").trim(),
+                rules(yaml.getStringList("protecao-comandos-permitidos"), yaml.getStringList("protecao-comandos-plugins")),
+                rules(yaml.getStringList("protecao-comandos-staff-permitidos"),
+                        yaml.getStringList("protecao-comandos-staff-plugins")),
+                rules(yaml.getStringList("protecao-comandos-bloqueados"), List.of()));
     }
 
     private static Rules rules(List<String> commandNames, List<String> pluginNames) {

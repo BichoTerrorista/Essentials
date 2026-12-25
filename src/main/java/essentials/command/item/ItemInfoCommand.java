@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
 import essentials.compat.Compat;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -31,7 +32,7 @@ public final class ItemInfoCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Show information about the item in your hand";
+        return Language.of("Mostra as informações do item da sua mão", "Show information about the item in your hand");
     }
 
     @Override

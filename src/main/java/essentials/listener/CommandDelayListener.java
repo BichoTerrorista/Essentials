@@ -15,7 +15,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
-/** Makes players wait before repeating the commands listed in "Delay commands". */
+/** Makes players wait before repeating the commands listed in "espera-comandos". */
 public final class CommandDelayListener implements Listener {
 
     private record Use(UUID player, String command) {
@@ -31,11 +31,14 @@ public final class CommandDelayListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
+        Map<String, Integer> configured = this.settings.get().rules().commandDelays();
+        if (configured.isEmpty()) {
+            return;
+        }
         String typed = event.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
         Map<String, Integer> delays = new HashMap<>();
         // Keyed by the real command, so that an alias such as /plugins shares the delay of /pl.
-        this.settings.get().rules().commandDelays()
-                .forEach((label, seconds) -> delays.put(canonical(label), seconds));
+        configured.forEach((label, seconds) -> delays.put(canonical(label), seconds));
         String command = canonical(typed);
         Integer seconds = delays.get(command);
         if (seconds == null) {
@@ -48,7 +51,7 @@ public final class CommandDelayListener implements Listener {
         Long end = this.cooldowns.putIfAbsent(use, now + seconds * 1000L);
         if (end != null) {
             event.setCancelled(true);
-            this.settings.get().messages().send(event.getPlayer(), "delay-comando",
+            this.settings.get().messages().send(event.getPlayer(), "espera-comando",
                     Placeholder.unparsed("tempo", String.valueOf((end - now + 999) / 1000)));
         }
     }

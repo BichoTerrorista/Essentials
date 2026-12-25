@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.warp.WarpService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -27,7 +28,7 @@ public final class SetWarpCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Create or move a warp";
+        return Language.of("Cria ou move uma warp", "Create or move a warp");
     }
 
     @Override
@@ -38,13 +39,13 @@ public final class SetWarpCommand extends FeatureCommand {
             String key = CommandConfig.allowed(sender, config.usePermission()) ? "uso" : "sem-permissao";
             config.messages().send(sender, key, Placeholder.unparsed("comando", config.name()));
             return 0;
-        }).then(Commands.argument("name", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("name"), StringArgumentType.word())
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
                     if (player == null) {
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "name");
+                    String name = StringArgumentType.getString(context, Language.argument("name"));
                     if (!WarpService.validName(name) || this.warpCommand.reserved(name)) {
                         config().messages().send(player, "nome-invalido");
                         return 0;

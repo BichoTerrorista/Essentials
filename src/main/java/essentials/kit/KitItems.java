@@ -4,12 +4,14 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputFilter;
 import java.util.Base64;
+import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;
 
 /**
  * Items as the text lines of a kit file. New lines use Paper's own format, which is upgraded on new
- * game versions. The older Java serialization ("rO0AB...") used by other kit plugins is read too.
+ * game versions. The older Java serialization ("rO0AB...") used by other kit plugins is read too, and
+ * so is the text format of the game ("{DataVersion:...,id:...}").
  */
 final class KitItems {
 
@@ -30,12 +32,16 @@ final class KitItems {
 
     /**
      * @throws IOException              when the line is damaged
-     * @throws IllegalArgumentException when it is not Base64 or not an item
+     * @throws IllegalArgumentException when it is not an item in any of the formats
      */
     // Deprecated for writing new data; still the only way to read the files made that way.
     @SuppressWarnings("deprecation")
     static ItemStack decode(String line) throws IOException {
-        byte[] bytes = Base64.getMimeDecoder().decode(line.trim());
+        String text = line.trim();
+        if (ItemText.matches(text)) {
+            return ItemStack.deserializeBytes(ItemText.toBytes(text, Bukkit.getUnsafe().getDataVersion()));
+        }
+        byte[] bytes = Base64.getMimeDecoder().decode(text);
         if (bytes.length < 2 || bytes[0] != (byte) 0xAC || bytes[1] != (byte) 0xED) {
             return ItemStack.deserializeBytes(bytes);
         }

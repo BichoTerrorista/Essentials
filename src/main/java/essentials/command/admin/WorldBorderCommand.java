@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.math.BigDecimal;
@@ -33,25 +34,25 @@ public final class WorldBorderCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Set the border of a world";
+        return Language.of("Define a borda de um mundo", "Set the border of a world");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
         RequiredArgumentBuilder<CommandSourceStack, Integer> seconds = Commands
-                .argument("seconds", IntegerArgumentType.integer(0, 10_000_000))
+                .argument(Language.argument("seconds"), IntegerArgumentType.integer(0, 10_000_000))
                 .executes(this::apply);
         RequiredArgumentBuilder<CommandSourceStack, Double> z = Commands
-                .argument("z", DoubleArgumentType.doubleArg(-MAX_CENTER, MAX_CENTER))
+                .argument(Language.argument("z"), DoubleArgumentType.doubleArg(-MAX_CENTER, MAX_CENTER))
                 .executes(this::usage).then(seconds);
         RequiredArgumentBuilder<CommandSourceStack, Double> x = Commands
-                .argument("x", DoubleArgumentType.doubleArg(-MAX_CENTER, MAX_CENTER))
+                .argument(Language.argument("x"), DoubleArgumentType.doubleArg(-MAX_CENTER, MAX_CENTER))
                 .executes(this::usage).then(z);
         RequiredArgumentBuilder<CommandSourceStack, Double> size = Commands
-                .argument("size", DoubleArgumentType.doubleArg(1, MAX_SIZE))
+                .argument(Language.argument("size"), DoubleArgumentType.doubleArg(1, MAX_SIZE))
                 .executes(this::usage).then(x);
         RequiredArgumentBuilder<CommandSourceStack, String> world = Commands
-                .argument("world", StringArgumentType.word())
+                .argument(Language.argument("world"), StringArgumentType.word())
                 .suggests((context, builder) ->
                         suggest(Bukkit.getWorlds().stream().map(World::getName).toList(), builder))
                 .executes(this::usage).then(size);
@@ -73,16 +74,16 @@ public final class WorldBorderCommand extends FeatureCommand {
             current.messages().send(sender, "sem-permissao");
             return 0;
         }
-        String name = StringArgumentType.getString(context, "world");
+        String name = StringArgumentType.getString(context, Language.argument("world"));
         World world = Bukkit.getWorld(name);
         if (world == null) {
             current.messages().send(sender, "mundo-nao-encontrado", Placeholder.unparsed("mundo", name));
             return 0;
         }
-        double size = DoubleArgumentType.getDouble(context, "size");
-        double x = DoubleArgumentType.getDouble(context, "x");
-        double z = DoubleArgumentType.getDouble(context, "z");
-        int seconds = IntegerArgumentType.getInteger(context, "seconds");
+        double size = DoubleArgumentType.getDouble(context, Language.argument("size"));
+        double x = DoubleArgumentType.getDouble(context, Language.argument("x"));
+        double z = DoubleArgumentType.getDouble(context, Language.argument("z"));
+        int seconds = IntegerArgumentType.getInteger(context, Language.argument("seconds"));
         // World borders belong to the global region.
         Bukkit.getGlobalRegionScheduler().execute(this.plugin, () -> {
             WorldBorder border = world.getWorldBorder();

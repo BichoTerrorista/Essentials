@@ -1,0 +1,46 @@
+# /spawn, /setspawn e /setspawnvip.
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# Permissão "" = todos podem usar (não recomendado nos comandos que definem os locais).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+# /spawn  quem tem a permissão "vip" vai para o spawn VIP, se ele estiver definido; os outros vão para o normal.
+# O mesmo vale ao entrar no servidor, ao morrer e ao cair no void (opções no config.yml).
+spawn:
+  ativado: true
+  comando: "spawn"
+  outros-nomes: ["inicio"]
+  permissoes:
+    usar: ""
+    # Quem vai para o spawn VIP. OPs também têm esta permissão.
+    vip: "essentials.spawn.vip"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    spawn-nao-definido: "&cO spawn ainda não foi definido."
+    teleportado: "&eVocê foi teleportado para o spawn."
+    teleportado-vip: "&eVocê foi teleportado para o spawn VIP."
+
+# /setspawn  o spawn passa a ser onde você está, olhando para onde você olha.
+setspawn:
+  ativado: true
+  comando: "setspawn"
+  outros-nomes: ["definirspawn"]
+  permissoes:
+    usar: "essentials.setspawn"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    spawn-definido: "&aSpawn definido na sua posição."
+
+# /setspawnvip  o mesmo, para o spawn VIP.
+setspawnvip:
+  ativado: true
+  comando: "setspawnvip"
+  outros-nomes: ["definirspawnvip"]
+  permissoes:
+    usar: "essentials.setspawnvip"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    spawn-definido: "&aSpawn VIP definido na sua posição."

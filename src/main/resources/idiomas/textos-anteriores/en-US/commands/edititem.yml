@@ -1,0 +1,35 @@
+# Textos que vinham com o plugin e mudaram: quem ainda os tem recebe os atuais; os escritos pelo servidor ficam.
+messages:
+  title: "&a* Available commands:"
+rename:
+  messages:
+    help: "&a/edititem rename &7- Renames the item you are holding."
+    usage: "&cUse: /edititem rename <name>"
+glow:
+  messages:
+    help: "&a/edititem glow &7- Makes the item you are holding glow."
+addlore:
+  messages:
+    help: "&a/edititem addlore &7- Adds a line to the item description."
+    usage: "&cUse: /edititem addlore <text>"
+removelore:
+  messages:
+    help: "&a/edititem removelore &7- Removes the description of an item."
+unbreakable:
+  messages:
+    help: "&a/edititem unbreakable &7- Makes the item unbreakable."
+amount:
+  messages:
+    help: "&a/edititem amount &7- Changes the amount of an item."
+    usage: "&cUse: /edititem amount <number>"
+hideattributes:
+  messages:
+    help: "&a/edititem hideattributes &7- Hides the attributes of an item."
+addflag:
+  messages:
+    help: "&a/edititem addflag &7- Adds a flag to an item."
+    usage: "&cUse: /edititem addflag <flag>"
+delflag:
+  messages:
+    help: "&a/edititem delflag &7- Removes a flag from an item."
+    usage: "&cUse: /edititem delflag <flag>"

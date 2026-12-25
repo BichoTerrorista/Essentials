@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.invsee.InvseeHolder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -32,7 +33,7 @@ public final class InvseeCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Open the inventory of a player";
+        return Language.of("Abre o inventário de um jogador", "Open the inventory of a player");
     }
 
     @Override
@@ -43,14 +44,14 @@ public final class InvseeCommand extends FeatureCommand {
                 config().messages().send(viewer, "uso", Placeholder.unparsed("comando", config().name()));
             }
             return 0;
-        }).then(Commands.argument("player", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(context -> {
                     Player viewer = allowedPlayer(context.getSource());
                     if (viewer == null) {
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "player");
+                    String name = StringArgumentType.getString(context, Language.argument("player"));
                     Player target = visiblePlayer(viewer, name);
                     if (target == null) {
                         config().messages().send(viewer, "jogador-offline", Placeholder.unparsed("player", name));
@@ -108,9 +109,9 @@ public final class InvseeCommand extends FeatureCommand {
 
         holder.refresh();
         viewer.openInventory(holder.getInventory());
-        // Keeps showing what the target does while the menu is open.
+        // Keeps showing what the target does while the menu is open, and closes it when they leave.
         viewer.getScheduler().runAtFixedRate(this.plugin, task -> {
-            if (viewer.getOpenInventory().getTopInventory().getHolder() != holder) {
+            if (viewer.getOpenInventory().getTopInventory().getHolder(false) != holder) {
                 task.cancel();
             } else if (!holder.stillValid()) {
                 viewer.closeInventory();

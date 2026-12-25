@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.whitelist.WhitelistService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -31,40 +32,54 @@ public final class WhitelistCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Maintenance whitelist";
+        return Language.of("Whitelist de manutenção", "Maintenance whitelist");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.executes(context -> run(context, this::usage));
-        root.then(Commands.literal("on").executes(context -> run(context, (sender, current) -> {
-            this.whitelist.turn(true);
-            current.messages().send(sender, "ativada");
-        })));
-        root.then(Commands.literal("off").executes(context -> run(context, (sender, current) -> {
-            this.whitelist.turn(false);
-            current.messages().send(sender, "desativada");
-        })));
-        root.then(Commands.literal("list").executes(context -> run(context, (sender, current) -> {
-            List<String> names = this.whitelist.names();
-            current.messages().send(sender, names.isEmpty() ? "lista-vazia" : "lista",
-                    Placeholder.unparsed("quantidade", Integer.toString(names.size())),
-                    Placeholder.unparsed("jogadores", String.join(", ", names)));
-        })));
+        // The words of both languages work, whatever the one in use.
+        for (String word : List.of("on", "ligar")) {
+            root.then(action(word, (sender, current) -> {
+                this.whitelist.turn(true);
+                current.messages().send(sender, "ativada");
+            }));
+        }
+        for (String word : List.of("off", "desligar")) {
+            root.then(action(word, (sender, current) -> {
+                this.whitelist.turn(false);
+                current.messages().send(sender, "desativada");
+            }));
+        }
+        for (String word : List.of("list", "listar")) {
+            root.then(action(word, (sender, current) -> {
+                List<String> names = this.whitelist.names();
+                current.messages().send(sender, names.isEmpty() ? "lista-vazia" : "lista",
+                        Placeholder.unparsed("quantidade", Integer.toString(names.size())),
+                        Placeholder.unparsed("jogadores", String.join(", ", names)));
+            }));
+        }
         root.then(change("add", true));
+        root.then(change("adicionar", true));
         root.then(change("remove", false));
+        root.then(change("remover", false));
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> action(
+            String word, BiConsumer<CommandSender, CommandConfig> action) {
+        return Commands.literal(word).executes(context -> run(context, action));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> change(String word, boolean add) {
         return Commands.literal(word)
                 .executes(context -> run(context, this::usage))
                 // Not word(): it would refuse the "*" of some Bedrock names.
-                .then(Commands.argument("name", StringArgumentType.greedyString())
+                .then(Commands.argument(Language.argument("name"), StringArgumentType.greedyString())
                         .suggests((context, builder) -> add
                                 ? suggestPlayers(context, builder)
                                 : suggest(this.whitelist.names(), builder))
                         .executes(context -> run(context, (sender, current) -> {
-                            String name = StringArgumentType.getString(context, "name").trim();
+                            String name = StringArgumentType.getString(context, Language.argument("name")).trim();
                             if (!NAME.matcher(name).matches()) {
                                 current.messages().send(sender, "nome-invalido");
                                 return;

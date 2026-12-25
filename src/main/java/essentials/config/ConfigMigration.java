@@ -1,9 +1,8 @@
 package essentials.config;
 
+import essentials.storage.SafeFiles;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -11,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.stream.Stream;
 import org.bukkit.configuration.ConfigurationSection;
@@ -19,7 +19,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Brings the files of earlier versions up to date, once per "config-version". An older config.yml is
+ * Brings the files of before the names were standardized up to date with the last version that had them;
+ * from there on {@link Dictionary} translates them. An older config.yml is
  * rewritten in the current layout, with the values the server had, and a copy of it is kept beside it.
  * Files from before "config-version" also have the command aliases filled in and the permissions of
  * the "yessentials." names renamed to "essentials.".
@@ -31,9 +32,16 @@ public final class ConfigMigration {
     private static final String VERSION = "config-version";
     private static final String VERSION_LINES =
             "# Versão deste arquivo; não altere.\nconfig-version: " + CURRENT + "\n\n";
-    /** The option that now lives in spawner.yml. */
+    private static final String LANGUAGE_COMMENT = "# Idioma dos arquivos";
+    /** The option that now lives in sistemas/spawner.yml. */
     private static final String SPAWNER_KEY = "Spawner silktouch";
     private static final String OLD_MAINTENANCE = "&c&lServidor em manutenção\n\n&7Voltamos em breve!";
+    /** A list since the text of one block was given up; the comment above it changed along. */
+    private static final String WELCOME = "Boas vindas chat";
+    private static final String OLD_WELCOME_COMMENT =
+            "# Mensagem no chat, só para quem entrou. '' (vazio) não mostra.";
+    private static final String WELCOME_COMMENT = "# Mensagem no chat, só para quem entrou. "
+            + "Uma linha por traço; - \"\" deixa uma linha em branco no chat. [] não mostra.";
     /** A section whose entries the server may add to. */
     private static final String TIERS = "lose-on-death.percents";
 
@@ -79,10 +87,21 @@ public final class ConfigMigration {
         }
         try {
             YamlConfiguration old = read(file);
+            if (Set.of(Language.PORTUGUESE.option(), Language.ENGLISH.option()).containsAll(old.getKeys(false))) {
+                // Only the language was chosen, or nothing: there is no value to keep.
+                if (Language.chosen(file.toPath()) == Language.current()) {
+                    SafeFiles.write(file.toPath(), YamlFiles.bundled(plugin, "config.yml"));
+                }
+                return;
+            }
+            if (!Dictionary.of(plugin, "config.yml").old(old)) {
+                return; // already with the current names, which YamlFiles takes care of
+            }
             int version = old.getInt(VERSION, 0);
-            // Read before the file is laid out again: the option moved to spawner.yml is not in the new one.
+            // Read before the file is laid out again: the option moved to sistemas/spawner.yml is not in the new one.
             Boolean spawnerChance = old.contains(SPAWNER_KEY, true) ? old.getBoolean(SPAWNER_KEY) : null;
-            if (!(version == CURRENT && complete(plugin, old))) {
+            // Options that are only missing are added later, by YamlFiles, without touching the rest.
+            if (version != CURRENT || outdated(old)) {
                 reorganize(plugin, folder, file, old, version);
                 if (version == 0) {
                     fillAliases(plugin, new File(folder, "comandos"));
@@ -91,8 +110,9 @@ public final class ConfigMigration {
                 markVersion(file);
             }
             moveSpawnerSwitch(plugin, folder, file, spawnerChance);
+            listWelcome(plugin, file);
         } catch (IOException | InvalidConfigurationException exception) {
-            throw new IllegalStateException("Could not update config.yml: " + exception.getMessage(), exception);
+            throw new IllegalStateException(Language.of("Não foi possível atualizar o config.yml: ", "Could not update config.yml: ") + exception.getMessage(), exception);
         }
     }
 
@@ -105,7 +125,9 @@ public final class ConfigMigration {
         try {
             Path old = new File(folder, "Comandos").toPath();
             if (List.of(names).contains("comandos")) {
-                plugin.getSLF4JLogger().warn("Both Comandos and comandos exist; only comandos is used.");
+                plugin.getSLF4JLogger().warn(Language.of(
+                        "As pastas Comandos e comandos existem; só comandos é usada.",
+                        "Both Comandos and comandos exist; only comandos is used."));
                 return;
             }
             // Two steps: where the file system ignores case, moving onto the same folder does nothing.
@@ -113,13 +135,15 @@ public final class ConfigMigration {
             Files.move(old, temporary);
             Files.move(temporary, new File(folder, "comandos").toPath());
         } catch (IOException | RuntimeException failure) {
-            plugin.getSLF4JLogger().warn("Could not rename the Comandos folder to comandos: {}", failure.toString());
+            plugin.getSLF4JLogger().warn(Language.of(
+                    "Não foi possível renomear a pasta Comandos para comandos: {}",
+                    "Could not rename the Comandos folder to comandos: {}"), failure.toString());
         }
     }
 
     /**
-     * "Spawner silktouch" moved from config.yml to "Chances.Ativar" of spawner.yml: the value goes
-     * along, and a spawner.yml without the option gets it with its comment, in the same layout.
+     * "Spawner silktouch" moved from config.yml to "Chances.Ativar" of sistemas/spawner.yml: the value goes
+     * along, and a sistemas/spawner.yml without the option gets it with its comment, in the same layout.
      */
     private static void moveSpawnerSwitch(JavaPlugin plugin, File folder, File config, Boolean value)
             throws IOException {
@@ -143,12 +167,12 @@ public final class ConfigMigration {
             Files.writeString(config.toPath(), String.join("\n", lines));
         }
 
-        File file = new File(folder, "spawner.yml");
+        File file = new File(folder, "sistemas/spawner.yml");
         if (!file.exists()) {
             if (value == null || !value) {
                 return; // the bundled file, written later, already has "Ativar: false"
             }
-            plugin.saveResource("spawner.yml", false);
+            SafeFiles.write(file.toPath(), YamlFiles.earlier(plugin, "sistemas/spawner.yml"));
         }
         String text = Files.readString(file.toPath());
         String newline = text.contains("\r\n") ? "\r\n" : "\n";
@@ -182,21 +206,50 @@ public final class ConfigMigration {
         Files.writeString(file.toPath(), String.join(newline, spawner));
     }
 
-    /** An option added since the file was written makes it be laid out again, with the option in place. */
-    private static boolean complete(JavaPlugin plugin, YamlConfiguration current)
-            throws IOException, InvalidConfigurationException {
-        YamlConfiguration template = new YamlConfiguration();
-        template.loadFromString(bundledText(plugin));
-        return template.getKeys(true).stream()
-                .filter(key -> !template.isConfigurationSection(key) && !key.startsWith(TIERS + "."))
-                .allMatch(key -> current.contains(key, true));
+    /** Writes the welcome text of an earlier version as a list, one item per line, touching nothing else. */
+    private static void listWelcome(JavaPlugin plugin, File file) throws IOException, InvalidConfigurationException {
+        YamlConfiguration current = read(file);
+        if (!current.isString(WELCOME)) {
+            return;
+        }
+        String message = current.getString(WELCOME, "").stripTrailing();
+        List<String> lines = message.isEmpty() ? List.of() : List.of(message.split("\n", -1));
+        String text = Files.readString(file.toPath());
+        String updated = YamlText.setQuoted(text, WELCOME, lines).replace(OLD_WELCOME_COMMENT, WELCOME_COMMENT)
+                .replace(OLD_WELCOME_COMMENT.replace('\'', '"'), WELCOME_COMMENT);
+        if (text.contains("\r\n")) {
+            updated = updated.replace("\n", "\r\n");
+        }
+
+        YamlConfiguration result = new YamlConfiguration();
+        result.loadFromString(updated);
+        current.set(WELCOME, lines);
+        // The values only: the comments are part of what Bukkit saves.
+        boolean same = result.getKeys(true).equals(current.getKeys(true)) && current.getKeys(true).stream()
+                .allMatch(key -> current.isConfigurationSection(key) || Objects.equals(current.get(key), result.get(key)));
+        if (!same) {
+            plugin.getSLF4JLogger().warn(Language.of(
+                    "Não foi possível transformar '{}' em lista; ficou como estava.",
+                    "Could not turn '{}' into a list; it was left as it is."), WELCOME);
+            return;
+        }
+        // Written beside it first: a crash half way does not leave the file cut.
+        Path temporary = file.toPath().resolveSibling(file.getName() + ".tmp");
+        Files.writeString(temporary, updated);
+        Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** Settings still under the name they had in an earlier layout. */
+    private static boolean outdated(YamlConfiguration current) {
+        return GROUPED.entrySet().stream()
+                .anyMatch(names -> !current.contains(names.getKey(), true) && current.contains(names.getValue(), true));
     }
 
     private static void reorganize(JavaPlugin plugin, File folder, File file, YamlConfiguration old, int version)
             throws IOException, InvalidConfigurationException {
         // The new file is the bundled text with only the differing values written into it. The
         // version is left for the end, when the rest of the update is done.
-        String text = bundledText(plugin).replace(VERSION_LINES, "");
+        String text = YamlFiles.earlier(plugin, "config.yml").replace(VERSION_LINES, "");
         YamlConfiguration template = new YamlConfiguration();
         template.loadFromString(text);
         YamlConfiguration next = new YamlConfiguration();
@@ -220,6 +273,10 @@ public final class ConfigMigration {
                 }
                 next.set(key, value instanceof String string ? string.replace(PREFIX, "") : value);
             }
+        }
+        if (old.contains(Language.ENGLISH.option(), true)) {
+            // An admin who already asked for English in the option of the current files.
+            next.set(Language.PORTUGUESE.option(), old.get(Language.ENGLISH.option()));
         }
         String maintenance = old.getString("mensagens.manutencao", OLD_MAINTENANCE);
         if (!maintenance.equals(OLD_MAINTENANCE)) {
@@ -249,9 +306,9 @@ public final class ConfigMigration {
             }
         }
 
-        String backup = "config-antigo.yml";
+        String backup = Language.of("config-antigo", "config-old") + ".yml";
         if (new File(folder, backup).exists()) {
-            backup = "config-antigo-v" + version + ".yml";
+            backup = Language.of("config-antigo-v", "config-old-v") + version + ".yml";
         }
         Files.copy(file.toPath(), new File(folder, backup).toPath(), StandardCopyOption.REPLACE_EXISTING);
         Files.writeString(file.toPath(), text);
@@ -262,7 +319,9 @@ public final class ConfigMigration {
         if (prefixed) {
             removePrefix(new File(folder, "comandos"));
         }
-        plugin.getSLF4JLogger().info("config.yml reorganized; the previous one is in {}", backup);
+        plugin.getSLF4JLogger().info(Language.of(
+                "config.yml reorganizado; o anterior está em {}",
+                "config.yml reorganized; the previous one is in {}"), backup);
     }
 
     private static Map<String, Object> plain(ConfigurationSection section) {
@@ -276,13 +335,11 @@ public final class ConfigMigration {
             throws IOException, InvalidConfigurationException {
         File[] files = folder.listFiles((directory, name) -> name.endsWith(".yml"));
         for (File file : Objects.requireNonNullElse(files, new File[0])) {
-            YamlConfiguration bundled = new YamlConfiguration();
-            try (InputStream input = plugin.getResource("comandos/" + file.getName())) {
-                if (input == null) {
-                    continue;
-                }
-                bundled.loadFromString(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+            String path = "comandos/" + file.getName();
+            if (!Dictionary.FILES.contains(path)) {
+                continue;
             }
+            YamlConfiguration bundled = YamlFiles.parse(path, YamlFiles.earlier(plugin, path));
             YamlConfiguration current = read(file);
             String text = Files.readString(file.toPath());
             String updated = text;
@@ -303,7 +360,7 @@ public final class ConfigMigration {
         List<Path> files;
         try (Stream<Path> walk = Files.walk(folder.toPath())) {
             files = walk.filter(path -> path.toString().endsWith(".yml"))
-                    .filter(path -> !path.getFileName().toString().startsWith("config-antigo"))
+                    .filter(path -> !path.getFileName().toString().matches("config-(antigo|old).*"))
                     .toList();
         }
         for (Path path : files) {
@@ -321,7 +378,10 @@ public final class ConfigMigration {
             Files.writeString(file.toPath(), YamlText.set(text, VERSION, CURRENT));
             return;
         }
-        int section = text.indexOf("# ====");
+        int section = text.indexOf(LANGUAGE_COMMENT);
+        if (section < 0) {
+            section = text.indexOf("# ====");
+        }
         Files.writeString(file.toPath(), section < 0
                 ? text + (text.endsWith("\n") ? "" : "\n") + "\n" + VERSION_LINES
                 : text.substring(0, section) + VERSION_LINES + text.substring(section));
@@ -342,11 +402,5 @@ public final class ConfigMigration {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.load(file);
         return yaml;
-    }
-
-    private static String bundledText(JavaPlugin plugin) throws IOException {
-        try (InputStream input = Objects.requireNonNull(plugin.getResource("config.yml"), "config.yml")) {
-            return new String(input.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
-        }
     }
 }

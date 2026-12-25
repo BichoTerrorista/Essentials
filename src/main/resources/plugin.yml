@@ -16,5 +16,5 @@ permissions:
     default: false
 
 # Commands are registered with Paper's Brigadier API, and command names and permission nodes
-# come from plugins/Essentials/comandos/*.yml, so neither is declared here. A node that is not
+# come from plugins/Essentials/comandos/*.yml (commands/*.yml in English), so neither is declared here. A node that is not
 # declared is granted to operators only, which is the default these commands need.

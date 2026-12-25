@@ -1,5 +1,6 @@
 package essentials.board;
 
+import essentials.config.Language;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import org.bukkit.entity.Player;
@@ -43,7 +44,8 @@ public final class GroupSource {
                 this.luckPerms = instance;
                 return;
             } catch (ReflectiveOperationException | LinkageError broken) {
-                this.log.warn("LuckPerms found but could not be used: {}", broken.toString());
+                this.log.warn(Language.of("LuckPerms encontrado, mas não pôde ser usado: {}",
+                    "LuckPerms found but could not be used: {}"), broken.toString());
             }
         }
         Plugin v = this.plugin.getServer().getPluginManager().getPlugin("Vault");
@@ -57,7 +59,8 @@ public final class GroupSource {
                     this.vault = registration.getProvider();
                 }
             } catch (ReflectiveOperationException | LinkageError broken) {
-                this.log.warn("Vault found but could not be used: {}", broken.toString());
+                this.log.warn(Language.of("Vault encontrado, mas não pôde ser usado: {}",
+                    "Vault found but could not be used: {}"), broken.toString());
             }
         }
     }
@@ -75,7 +78,8 @@ public final class GroupSource {
                 return (String) this.vaultPrimary.invoke(permission, player);
             }
         } catch (ReflectiveOperationException | RuntimeException broken) {
-            this.log.warn("Could not read the group of {}: {}", player.getName(), broken.toString());
+            this.log.warn(Language.of("Não foi possível ler o grupo de {}: {}",
+                    "Could not read the group of {}: {}"), player.getName(), broken.toString());
         }
         return null;
     }

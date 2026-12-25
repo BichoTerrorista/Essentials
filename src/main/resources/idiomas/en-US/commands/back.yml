@@ -1,0 +1,20 @@
+# /back - goes back to the last place before a teleport, or to where you died.
+# Death and blocked worlds are set in config.yml (back-to-death-point and back-blocked-worlds).
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "back"
+aliases: ["return"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.back"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  returned: "&eYou went back to the previous place."
+  no-location: "&cThere is no place to go back to."
+  blocked-world: "&cYou cannot go back to that world."

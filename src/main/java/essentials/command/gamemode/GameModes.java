@@ -1,5 +1,6 @@
 package essentials.command.gamemode;
 
+import essentials.config.Language;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -23,7 +24,7 @@ public record GameModes(Map<String, GameMode> shortcuts, Map<GameMode, String> n
         List<List<String>> perMode = new ArrayList<>();
 
         for (GameMode mode : ORDER) {
-            String path = "modos." + mode.name().toLowerCase(Locale.ROOT);
+            String path = "modos." + optionOf(mode);
             names.put(mode, yaml.getString(path + ".nome", mode.name()));
             List<String> accepted = new ArrayList<>();
             for (String raw : yaml.getStringList(path + ".atalhos")) {
@@ -32,7 +33,8 @@ public record GameModes(Map<String, GameMode> shortcuts, Map<GameMode, String> n
                 if (previous == null) {
                     accepted.add(shortcut);
                 } else if (previous != mode) {
-                    logger.warn("comandos/gamemode.yml: '{}' is used by two modes, keeping {}.", shortcut, previous);
+                    logger.warn(Language.of("comandos/gamemode.yml: '{}' está em dois modos, valendo {}.",
+                    "commands/gamemode.yml: '{}' is used by two modes, keeping {}."), shortcut, previous);
                 }
             }
             perMode.add(accepted);
@@ -48,6 +50,15 @@ public record GameModes(Map<String, GameMode> shortcuts, Map<GameMode, String> n
             }
         }
         return new GameModes(Map.copyOf(shortcuts), Map.copyOf(names), List.copyOf(suggestions));
+    }
+
+    private static String optionOf(GameMode mode) {
+        return switch (mode) {
+            case SURVIVAL -> "sobrevivencia";
+            case CREATIVE -> "criativo";
+            case ADVENTURE -> "aventura";
+            case SPECTATOR -> "espectador";
+        };
     }
 
     public Optional<GameMode> resolve(String input) {

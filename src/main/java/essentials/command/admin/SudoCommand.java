@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -22,15 +23,15 @@ public final class SudoCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Make a player send a message or run a command";
+        return Language.of("Faz um jogador enviar uma mensagem ou usar um comando", "Make a player send a message or run a command");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
-        root.executes(this::usage).then(Commands.argument("player", StringArgumentType.word())
+        root.executes(this::usage).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests(FeatureCommand::suggestPlayers)
                 .executes(this::usage)
-                .then(Commands.argument("action", StringArgumentType.greedyString())
+                .then(Commands.argument(Language.argument("action"), StringArgumentType.greedyString())
                         .executes(this::force)));
     }
 
@@ -49,7 +50,7 @@ public final class SudoCommand extends FeatureCommand {
             current.messages().send(sender, "sem-permissao");
             return 0;
         }
-        String name = StringArgumentType.getString(context, "player");
+        String name = StringArgumentType.getString(context, Language.argument("player"));
         Player target = visiblePlayer(sender, name);
         if (target == null) {
             current.messages().send(sender, "jogador-offline", Placeholder.unparsed("player", name));
@@ -61,8 +62,9 @@ public final class SudoCommand extends FeatureCommand {
             current.messages().send(sender, "protegido", Placeholder.unparsed("player", target.getName()));
             return 0;
         }
-        String action = StringArgumentType.getString(context, "action");
-        this.plugin.getSLF4JLogger().info("{} used sudo on {}: {}", sender.getName(), target.getName(), action);
+        String action = StringArgumentType.getString(context, Language.argument("action"));
+        this.plugin.getSLF4JLogger().info(Language.of("{} usou sudo em {}: {}",
+                    "{} used sudo on {}: {}"), sender.getName(), target.getName(), action);
         // Chatting a line that starts with "/" runs it as a command, like typing it would.
         target.getScheduler().run(this.plugin, task -> target.chat(action), () -> { });
         current.messages().send(sender, "executado",

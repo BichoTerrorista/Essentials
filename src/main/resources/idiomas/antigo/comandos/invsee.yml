@@ -1,0 +1,35 @@
+# /invsee <jogador> - abre o inventário de um jogador online.
+# Linha de baixo: os 4 primeiros espaços são a armadura do jogador (capacete, peitoral, calça, bota);
+# depois vêm a cabeça com as informações e 4 armaduras de ferro que só indicam a ordem.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "invsee"
+aliases: ["verinv"]
+
+permissoes:
+  # Ver o inventário.
+  usar: "essentials.invsee"
+  # Mexer nos itens (sem ela, só olha).
+  outros: "essentials.invsee.editar"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  uso: "&cUtilize: /{comando} <jogador>"
+  jogador-offline: "&cO jogador {player} não está online."
+  voce-mesmo: "&cVocê não pode abrir o próprio inventário."
+  muito-longe: "&cEsse jogador está longe demais para abrir o inventário."
+  titulo: "Inventário: {player}"
+  info-titulo: "&6Informações"
+  info-jogador: "&7Jogador: &f{player}"
+  info-status: "&7Status: &aOnline"
+  info-editar: "&aVocê pode editar este inventário"
+  info-editar-dica: "&7Clique nos itens para movê-los"
+  info-somente-ver: "&cVocê só pode olhar este inventário"
+  capacete: "&7Capacete"
+  peitoral: "&7Peitoral"
+  calca: "&7Calça"
+  bota: "&7Bota"

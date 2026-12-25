@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.home.HomeService;
 import essentials.location.StoredLocation;
 import essentials.message.MessageStyle;
@@ -37,7 +38,7 @@ public final class SetHomeCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Set a home where you are";
+        return Language.of("Marca uma home onde você está", "Set a home where you are");
     }
 
     @Override
@@ -45,10 +46,10 @@ public final class SetHomeCommand extends FeatureCommand {
         root.executes(context -> {
             Player player = allowedPlayer(context.getSource());
             return player == null ? 0 : set(player, this.defaultName);
-        }).then(Commands.argument("nome", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("nome"), StringArgumentType.word())
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
-                    return player == null ? 0 : set(player, StringArgumentType.getString(context, "nome"));
+                    return player == null ? 0 : set(player, StringArgumentType.getString(context, Language.argument("nome")));
                 }));
     }
 

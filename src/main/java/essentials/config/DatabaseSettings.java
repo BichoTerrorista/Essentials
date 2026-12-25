@@ -15,13 +15,13 @@ public record DatabaseSettings(
 
     public static DatabaseSettings from(YamlConfiguration yaml) {
         return new DatabaseSettings(
-                "MYSQL".equalsIgnoreCase(yaml.getString("Banco tipo", "SQLITE").trim()),
-                yaml.getString("Banco mysql host", "localhost"),
-                yaml.getInt("Banco mysql porta", 3306),
-                yaml.getString("Banco mysql nome", "essentials"),
-                yaml.getString("Banco mysql usuario", "root"),
-                yaml.getString("Banco mysql senha", ""),
-                yaml.getInt("Banco mysql conexoes", 4));
+                "MYSQL".equalsIgnoreCase(yaml.getString("banco-tipo", "SQLITE").trim()),
+                yaml.getString("banco-mysql-host", "localhost"),
+                yaml.getInt("banco-mysql-porta", 3306),
+                yaml.getString("banco-mysql-nome", "essentials"),
+                yaml.getString("banco-mysql-usuario", "root"),
+                yaml.getString("banco-mysql-senha", ""),
+                yaml.getInt("banco-mysql-conexoes", 4));
     }
 
     public static DatabaseSettings sqlite() {

@@ -1,5 +1,7 @@
 package essentials;
 
+import essentials.announcement.AnnouncementService;
+import essentials.announcement.AnnouncementSettings;
 import essentials.back.BackService;
 import essentials.board.BoardText;
 import essentials.board.GroupSource;
@@ -24,6 +26,7 @@ import essentials.command.home.DelHomeCommand;
 import essentials.command.home.HomeCommand;
 import essentials.command.home.HomesCommand;
 import essentials.command.home.SetHomeCommand;
+import essentials.command.home.VisibilityCommand;
 import essentials.command.info.OnlineCommand;
 import essentials.command.info.PingCommand;
 import essentials.command.invsee.InvseeCommand;
@@ -40,7 +43,10 @@ import essentials.command.kit.ViewKitCommand;
 import essentials.command.light.LightCommand;
 import essentials.command.lobby.LobbyCommand;
 import essentials.command.menu.TrashCommand;
+import essentials.command.nick.NickCommand;
 import essentials.command.menu.WorkbenchCommand;
+import essentials.command.place.PlaceCommand;
+import essentials.command.place.SetPlaceCommand;
 import essentials.command.player.FeedCommand;
 import essentials.command.player.FlyCommand;
 import essentials.command.player.GodCommand;
@@ -48,8 +54,6 @@ import essentials.command.player.HealCommand;
 import essentials.command.potion.PotionCommand;
 import essentials.command.potion.StackCommand;
 import essentials.command.smelt.SmeltCommand;
-import essentials.command.spawn.SetSpawnCommand;
-import essentials.command.spawn.SpawnCommand;
 import essentials.command.spawner.MobSpawnerCommand;
 import essentials.command.tag.TagCommand;
 import essentials.command.teleport.TpCommand;
@@ -64,8 +68,16 @@ import essentials.command.warp.WarpCommand;
 import essentials.compat.Compat;
 import essentials.config.ConfigMigration;
 import essentials.config.DatabaseSettings;
+import essentials.config.Dictionary;
+import essentials.config.FileLayout;
 import essentials.config.GeneralSettings;
+import essentials.config.Language;
+import essentials.config.LanguageFiles;
+import essentials.config.Quotes;
+import essentials.config.SpawnFiles;
 import essentials.config.YamlFiles;
+import essentials.custom.CustomCommandService;
+import essentials.custom.CustomPlaceholders;
 import essentials.home.HomeService;
 import essentials.hook.PlaceholderApiHook;
 import essentials.hook.VaultHook;
@@ -73,11 +85,13 @@ import essentials.hook.WorldGuardHook;
 import essentials.kit.KitClaims;
 import essentials.kit.KitService;
 import essentials.light.LightService;
+import essentials.listener.AdvancementListener;
 import essentials.listener.AnnouncementListener;
 import essentials.listener.BackListener;
 import essentials.listener.CommandDelayListener;
 import essentials.listener.CommandProtectionListener;
 import essentials.listener.DeathLossListener;
+import essentials.listener.ElevatorListener;
 import essentials.listener.EnchantLevelListener;
 import essentials.listener.EnderPearlListener;
 import essentials.listener.EntityRulesListener;
@@ -87,8 +101,10 @@ import essentials.listener.ForgeListener;
 import essentials.listener.HeadDropListener;
 import essentials.listener.InvseeListener;
 import essentials.listener.ItemRulesListener;
+import essentials.listener.ItemStackListener;
 import essentials.listener.KitListener;
 import essentials.listener.LightListener;
+import essentials.listener.MobStackListener;
 import essentials.listener.SelfTeleportListener;
 import essentials.listener.ServerListListener;
 import essentials.listener.SlotsListener;
@@ -99,9 +115,14 @@ import essentials.listener.VanishListener;
 import essentials.listener.WelcomeListener;
 import essentials.listener.WhitelistListener;
 import essentials.listener.WorldRulesListener;
+import essentials.menu.CustomMenuService;
 import essentials.message.MessageStyle;
 import essentials.message.PlaceholderResolver;
-import essentials.spawn.SpawnService;
+import essentials.nick.NickService;
+import essentials.place.PlaceService;
+import essentials.stack.ItemStackService;
+import essentials.stack.MobStackService;
+import essentials.stack.StackSettings;
 import essentials.storage.BackgroundWriter;
 import essentials.storage.Database;
 import essentials.storage.PlayerPrefs;
@@ -110,23 +131,29 @@ import essentials.vanish.VanishService;
 import essentials.warp.WarpService;
 import essentials.whitelist.WhitelistService;
 import essentials.world.VoidGenerator;
-import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.Location;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
  * Entry point: wiring and lifecycle only.
@@ -136,22 +163,34 @@ import org.bukkit.plugin.Plugin;
 public class Essentials extends JavaPlugin {
 
     private volatile GeneralSettings settings;
+    private volatile StackSettings stackSettings;
     private List<FeatureCommand> commands = List.of();
     private PlaceholderResolver placeholders = PlaceholderResolver.NONE;
-    private SpawnService spawn;
+    private PlaceService places;
     private WarpService warps;
     private KitService kits;
+    private CustomMenuService menus;
+    private CustomCommandService customCommands;
+    private CustomPlaceholders customPlaceholders;
+    private AnnouncementService announcements;
+    /** Withdraws our placeholders from PlaceholderAPI. */
+    private Runnable withdrawPlaceholders = () -> { };
     private HomeService homes;
     private KitClaims kitClaims;
     private PlayerPrefs prefs;
+    private NickService nicks;
     private BackgroundWriter files;
     private Database database;
     private WhitelistService whitelist;
     private WorldRulesListener worldRules;
     private EnchantLevelListener enchantLevels;
+    private ElevatorListener elevators;
     private PlayerBoards boards;
     private TabService tab;
     private ScoreboardService sidebars;
+    /** Null when the StackMobs plugin does it. */
+    private MobStackService mobStacks;
+    private ItemStackService itemStacks;
 
     @Override
     public void onLoad() {
@@ -164,17 +203,22 @@ public class Essentials extends JavaPlugin {
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         boolean voidId = id == null || id.isBlank() || id.equalsIgnoreCase("void");
         // Called while the worlds load, before onEnable: the file is read directly.
-        return voidId && getConfig().getBoolean("Gerador de mundo vazio", true) ? new VoidGenerator() : null;
+        YamlConfiguration config = Dictionary.of(this, "config.yml")
+                .canonical(YamlConfiguration.loadConfiguration(config().toFile()));
+        return voidId && config.getBoolean("gerador-mundo-vazio", true) ? new VoidGenerator() : null;
     }
 
     @Override
     public void onEnable() {
+        // Before anything else: the console is already in this language.
+        Language.use(Language.chosen(config()));
         printBanner();
         try {
             start();
         } catch (LinkageError | RuntimeException exception) {
-            getComponentLogger().error(Component.text("Essentials não foi carregado com sucesso", NamedTextColor.RED));
-            getSLF4JLogger().error("Could not start, disabling plugin.", exception);
+            getComponentLogger().error(Component.text(Language.of("Essentials não foi carregado com sucesso", "Essentials was not loaded"), NamedTextColor.RED));
+            getSLF4JLogger().error(Language.of("Não foi possível iniciar; desativando o plugin.",
+                    "Could not start, disabling plugin."), exception);
             getServer().getPluginManager().disablePlugin(this);
         }
     }
@@ -193,23 +237,44 @@ public class Essentials extends JavaPlugin {
             getComponentLogger().info(Component.text(line, orange));
         }
         getComponentLogger().info(Component.text(
-                " Por: " + String.join(", ", getPluginMeta().getAuthors()) + " - V " + getPluginMeta().getVersion(),
+                Language.of(" Por: ", " By: ") + String.join(", ", getPluginMeta().getAuthors()) + " - V " + getPluginMeta().getVersion(),
                 NamedTextColor.GRAY));
         getComponentLogger().info(Component.empty());
     }
 
+    private Path config() {
+        return getDataFolder().toPath().resolve("config.yml");
+    }
+
+    /** Where each file is, how it is written and in which language, in this order: each step needs the one before. */
+    private void updateFiles() {
+        FileLayout.update(getDataFolder(), getSLF4JLogger());
+        ConfigMigration.run(this);
+        Quotes.update(getDataFolder(), getSLF4JLogger());
+        LanguageFiles.update(getDataFolder(), getSLF4JLogger());
+        SpawnFiles.update(this);
+    }
+
     private void start() {
+        updateFiles();
+        this.customPlaceholders = new CustomPlaceholders(this);
+        this.nicks = new NickService(this);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            this.placeholders = new PlaceholderApiHook();
+            PlaceholderApiHook hook = new PlaceholderApiHook();
+            this.placeholders = hook;
+            this.withdrawPlaceholders = hook.offer(this, this.customPlaceholders, this.nicks::placeholder);
         }
-        this.spawn = new SpawnService(this);
-        this.spawn.load();
+        this.places = new PlaceService(this);
+        this.places.load();
         this.worldRules = new WorldRulesListener(this::settings);
         this.prefs = new PlayerPrefs(this);
         LightService light = new LightService(this.prefs);
         this.files = BackgroundWriter.start();
         this.warps = new WarpService(this, this.files);
         this.kits = new KitService(this, this.files);
+        this.menus = new CustomMenuService(this, () -> settings().messages());
+        this.customCommands = new CustomCommandService(this, () -> settings().messages());
+        this.announcements = new AnnouncementService(this, () -> settings().messages());
         BackService back = new BackService(this);
         TpCommand tp = new TpCommand(this);
         VanishService vanish = new VanishService(this);
@@ -218,12 +283,15 @@ public class Essentials extends JavaPlugin {
         InvseeCommand invsee = new InvseeCommand(this);
         GodCommand god = new GodCommand(this);
         LobbyCommand lobby = new LobbyCommand(this);
+        OnlineCommand online = new OnlineCommand(this, vanish);
         TpaService requests = new TpaService();
         TpAnswerCommand tpAccept = TpAnswerCommand.accept(this, requests);
         TpAnswerCommand tpDeny = TpAnswerCommand.deny(this, requests);
         TpToggleCommand tpToggle = new TpToggleCommand(this, this.prefs);
         this.homes = new HomeService(this);
         this.kitClaims = new KitClaims(this);
+        VisibilityCommand openHome = VisibilityCommand.open(this, this.homes);
+        VisibilityCommand closeHome = VisibilityCommand.close(this, this.homes);
         HomesCommand homeList = new HomesCommand(this, this.homes, this::settings);
         this.whitelist = new WhitelistService(this, this.files);
         SlotsListener slots = new SlotsListener(this, this::settings);
@@ -237,6 +305,7 @@ public class Essentials extends JavaPlugin {
         flyRules.set(new FlyRulesListener(this, this::settings, regions, fly::refuse));
         MobSpawnerCommand mobSpawner = new MobSpawnerCommand(this);
         this.enchantLevels = new EnchantLevelListener(this, this::settings);
+        this.elevators = new ElevatorListener(this, this::settings);
         this.boards = new PlayerBoards();
         BoardText boardText = new BoardText(this.placeholders);
         this.tab = new TabService(this, this.boards, boardText, new GroupSource(this));
@@ -247,9 +316,15 @@ public class Essentials extends JavaPlugin {
         // Every new command goes in this list.
         this.commands = List.of(
                 new GameModeCommand(this),
-                new SpawnCommand(this, this.spawn),
-                new SetSpawnCommand(this, this.spawn),
+                PlaceCommand.spawn(this, this.places),
+                SetPlaceCommand.spawn(this, this.places),
+                SetPlaceCommand.vipSpawn(this, this.places),
+                PlaceCommand.shop(this, this.places),
+                PlaceCommand.vipShop(this, this.places),
+                SetPlaceCommand.shop(this, this.places),
+                SetPlaceCommand.vipShop(this, this.places),
                 new LightCommand(this, light),
+                new NickCommand(this, this.nicks),
                 new HatCommand(this, () -> settings().server().hatBlocked()),
                 tp,
                 new TpHereCommand(this),
@@ -272,7 +347,7 @@ public class Essentials extends JavaPlugin {
                 new HealCommand(this),
                 invsee,
                 lobby,
-                new OnlineCommand(this, vanish),
+                online,
                 new PingCommand(this),
                 new PotionCommand(this),
                 new StackCommand(this),
@@ -288,7 +363,9 @@ public class Essentials extends JavaPlugin {
                 tpAccept,
                 tpDeny,
                 tpToggle,
-                new HomeCommand(this, this.homes, homeList),
+                new HomeCommand(this, this.homes, homeList, openHome, closeHome),
+                openHome,
+                closeHome,
                 homeList,
                 new SetHomeCommand(this, this.homes, homeList),
                 new DelHomeCommand(this, this.homes),
@@ -303,14 +380,20 @@ public class Essentials extends JavaPlugin {
         try {
             this.database = Database.open(this, DatabaseSettings.from(YamlFiles.load(this, "config.yml")));
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not open the database: " + exception.getMessage(), exception);
+            throw new IllegalStateException(Language.of("Não foi possível abrir o banco de dados: ",
+                    "Could not open the database: ") + exception.getMessage(), exception);
         }
         this.homes.open(this.database);
         this.kitClaims.open(this.database);
         this.prefs.open(this.database);
+        this.nicks.open(this.database);
+        this.kits.updateFiles();
+        this.warps.updateFiles();
+        this.menus.updateFiles();
         // After the configuration, which says what a kit or warp file has by default.
         this.kits.load();
         this.warps.load();
+        this.menus.load();
         this.whitelist.open(this.database, settings().server().whitelist());
 
         List<Listener> listeners = List.of(
@@ -319,19 +402,22 @@ public class Essentials extends JavaPlugin {
                 this.homes,
                 this.kitClaims,
                 this.prefs,
+                this.nicks,
                 new AnnouncementListener(this::settings, player -> vanish.isVanished(player) || slots.refused(player)),
                 new WelcomeListener(this, this::settings, slots::refused),
                 new ServerListListener(this::settings, this.whitelist),
                 flyRules.get(),
                 new ExplosionListener(this::settings),
                 new DeathLossListener(this::settings, () -> VaultHook.find(getServer())),
-                new SpawnListener(this.spawn, this::settings),
+                new SpawnListener(this.places, this::settings),
                 new LightListener(light, this::settings),
                 this.worldRules,
                 new EntityRulesListener(this::settings),
                 new ItemRulesListener(this::settings),
+                new AdvancementListener(this::settings),
                 new ForgeListener(this, this::settings),
                 this.enchantLevels,
+                this.elevators,
                 this.boards,
                 this.tab,
                 this.sidebars,
@@ -344,15 +430,17 @@ public class Essentials extends JavaPlugin {
                 new VanishListener(vanish, vanishCommand, this::settings, invsee::open),
                 new InvseeListener(this),
                 new KitListener(this.kits),
+                this.menus,
                 new TpaListener(requests),
                 new WhitelistListener(this.whitelist, this::settings),
                 new SpawnerListener(this, mobSpawner, this::settings),
                 god);
         listeners.forEach(listener -> getServer().getPluginManager().registerEvents(listener, this));
+        startStacks();
         applyWorldRules();
 
-        getServer().getMessenger().registerOutgoingPluginChannel(this, "essentials:lobby");
-        getServer().getMessenger().registerIncomingPluginChannel(this, "essentials:lobby", lobby);
+        lobby.openChannel();
+        online.openChannel();
 
         // After a plugin reload, whoever was vanished is still online.
         getServer().getOnlinePlayers()
@@ -361,22 +449,68 @@ public class Essentials extends JavaPlugin {
         // The handler runs again on /minecraft:reload, so it must be idempotent.
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             new EssentialsCommand(this).register(event.registrar());
-            this.commands.forEach(command -> command.register(event.registrar()));
+            Set<String> names = new HashSet<>(Set.of("essentials"));
+            for (FeatureCommand command : this.commands) {
+                command.register(event.registrar(), this.menus::orMenu);
+                if (command.config().enabled()) {
+                    names.add(command.config().name());
+                    names.addAll(command.config().aliases());
+                }
+            }
+            this.customCommands.register(event.registrar(), names);
+            this.menus.register(event.registrar(), names);
         });
+    }
+
+    private void startStacks() {
+        if (getServer().getPluginManager().getPlugin("StackMobs") == null) {
+            this.mobStacks = new MobStackService(() -> this.stackSettings, this::settings);
+            getServer().getPluginManager().registerEvents(
+                    new MobStackListener(this.mobStacks, () -> this.stackSettings), this);
+        } else {
+            getSLF4JLogger().warn(Language.of(
+                    "O plugin StackMobs está instalado: os mobs do sistemas/stack.yml ficam por conta dele. "
+                            + "Remova o StackMobs para usar os do Essentials.",
+                    "The StackMobs plugin is installed: the mobs of systems/stack.yml are left to it. "
+                            + "Remove StackMobs to use the ones of Essentials."));
+        }
+        this.itemStacks = new ItemStackService(this, () -> this.stackSettings, this::settings);
+        getServer().getPluginManager().registerEvents(new ItemStackListener(this, this.itemStacks), this);
+        refreshStacks();
+    }
+
+    /** What is in chunks that are not loaded is brought up to date when they load. */
+    private void refreshStacks() {
+        for (World world : getServer().getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (entity instanceof Item item) {
+                    item.getScheduler().run(this, task -> this.itemStacks.refresh(item), null);
+                } else if (this.mobStacks != null && entity instanceof LivingEntity && !(entity instanceof Player)) {
+                    entity.getScheduler().run(this, task -> this.mobStacks.refresh(entity), null);
+                }
+            }
+        }
     }
 
     @Override
     public void onDisable() {
+        this.withdrawPlaceholders.run();
         if (this.tab != null) {
             this.tab.shutdown();
             this.sidebars.shutdown();
             this.boards.releaseAll();
         }
+        if (this.elevators != null) {
+            this.elevators.hideAll();
+        }
         if (this.kits != null) {
             this.kits.closeEditors();
         }
-        if (this.spawn != null) {
-            this.spawn.save();
+        if (this.menus != null) {
+            this.menus.closeAll();
+        }
+        if (this.places != null) {
+            this.places.save();
         }
         // After everything that writes: the queued saves finish first.
         if (this.files != null) {
@@ -400,15 +534,25 @@ public class Essentials extends JavaPlugin {
      */
     public boolean reload() {
         try {
+            // "/whitelist on" writes config.yml in the background: it has to be there before the file is read.
+            this.files.flush();
             load();
         } catch (RuntimeException exception) {
-            getSLF4JLogger().error("Reload failed, keeping the previous configuration.", exception);
+            getSLF4JLogger().error(Language.of("Não foi possível recarregar; a configuração anterior continua valendo.",
+                    "Reload failed, keeping the previous configuration."), exception);
             return false;
+        }
+        if (Language.chosen(config()) != Language.current()) {
+            getSLF4JLogger().warn(Language.of(
+                    "O idioma do config.yml mudou: reinicie o servidor para os arquivos e textos ficarem em inglês.",
+                    "The language of config.yml changed: restart the server to have the files and texts in Portuguese."));
         }
         this.kits.load();
         this.warps.load();
+        this.menus.load();
         this.whitelist.load(settings().server().whitelist());
         applyWorldRules();
+        refreshStacks();
         for (Player player : getServer().getOnlinePlayers()) {
             player.getScheduler().run(this, task -> {
                 // Resend the command tree so enabled/disabled commands show up correctly.
@@ -426,10 +570,20 @@ public class Essentials extends JavaPlugin {
         GeneralSettings general = GeneralSettings.from(YamlFiles.load(this, "config.yml"), this.placeholders, getSLF4JLogger());
         MessageStyle style = new MessageStyle(this.placeholders);
         List<Runnable> changes = this.commands.stream().map(command -> command.prepare(style)).toList();
-        TabSettings tabSettings = TabSettings.from(YamlFiles.loadAsWritten(this, "tab.yml"));
-        ScoreboardSettings boardSettings = ScoreboardSettings.from(YamlFiles.loadAsWritten(this, "scoreboard.yml"), getSLF4JLogger());
+        TabSettings tabSettings = TabSettings.from(YamlFiles.loadCompleted(this, "sistemas/tab.yml"));
+        ScoreboardSettings boardSettings = ScoreboardSettings.from(YamlFiles.loadCompleted(this, "sistemas/scoreboard.yml"), getSLF4JLogger());
+        StackSettings newStacks = StackSettings.from(YamlFiles.load(this, "sistemas/stack.yml"), getSLF4JLogger());
+        AnnouncementSettings newAnnouncements =
+                AnnouncementSettings.from(YamlFiles.loadCompleted(this, "sistemas/anuncios.yml"), getSLF4JLogger());
+        Runnable customChanges = this.customCommands.prepare();
+        Runnable placeholderChanges = this.customPlaceholders.prepare();
         this.settings = general;
+        this.stackSettings = newStacks;
+        this.elevators.hideAll();
         changes.forEach(Runnable::run);
+        customChanges.run();
+        placeholderChanges.run();
+        this.announcements.apply(newAnnouncements);
         this.tab.apply(tabSettings);
         this.sidebars.apply(boardSettings);
         // Whoever has neither a tab list nor a sidebar of ours gets the server scoreboard back.

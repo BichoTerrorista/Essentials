@@ -5,8 +5,10 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.LegacyFormat;
 import essentials.message.MessageStyle;
+import essentials.message.Sounds;
 import essentials.warp.Warp;
 import essentials.warp.WarpService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -25,11 +27,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.title.Title;
-import org.bukkit.Keyed;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.Registry;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -54,11 +53,11 @@ public final class WarpCommand extends FeatureCommand {
     @Override
     protected Runnable prepareExtra(YamlConfiguration yaml, MessageStyle style) {
         // The subcommand word and its aliases are read once, like the command names.
-        CommandConfig loaded = section(yaml, "list", style);
+        CommandConfig loaded = section(yaml, "listar", style);
         boolean cancel = yaml.getBoolean("cancelar-ao-mover", true);
-        Warp template = new Warp("", text(yaml, "modelo.Permission").trim(), text(yaml, "modelo.Chat"),
-                text(yaml, "modelo.Title"), text(yaml, "modelo.Actionbar"), "", text(yaml, "modelo.Sound"),
-                text(yaml, "modelo.Particula"), Math.clamp(yaml.getInt("modelo.Tempo", 0), 0, 3600));
+        Warp template = new Warp("", text(yaml, "modelo.permissao").trim(), text(yaml, "modelo.chat"),
+                text(yaml, "modelo.titulo"), text(yaml, "modelo.actionbar"), "", text(yaml, "modelo.som"),
+                text(yaml, "modelo.particula"), Math.clamp(yaml.getInt("modelo.espera", 0), 0, 3600));
         return () -> {
             this.list = loaded;
             this.cancelOnMove = cancel;
@@ -73,7 +72,7 @@ public final class WarpCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Teleport to a warp";
+        return Language.of("Vai até uma warp", "Teleport to a warp");
     }
 
     @Override
@@ -92,11 +91,11 @@ public final class WarpCommand extends FeatureCommand {
                     .requires(source -> this.list.enabled())
                     .executes(context -> showList(context.getSource().getSender())));
         }
-        root.then(Commands.argument("name", StringArgumentType.word())
+        root.then(Commands.argument(Language.argument("name"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(available(context.getSource().getSender()), builder))
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
-                    return player == null ? 0 : go(player, StringArgumentType.getString(context, "name"));
+                    return player == null ? 0 : go(player, StringArgumentType.getString(context, Language.argument("name")));
                 }));
     }
 
@@ -179,20 +178,14 @@ public final class WarpCommand extends FeatureCommand {
                 Placeholder.unparsed("warp", warp.name()), Placeholder.unparsed("jogador", player.getName())));
     }
 
-    /** Takes "ENTITY_ENDERMAN_TELEPORT" as well as "minecraft:entity.enderman.teleport". */
     private void sound(Player player, Warp warp) {
         if (none(warp.sound())) {
             return;
         }
-        String wanted = warp.sound().trim().toLowerCase(Locale.ROOT);
-        String sound = wanted.contains(".") || wanted.contains(":") ? wanted : Registry.SOUNDS.stream()
-                .map(Keyed::getKey)
-                .filter(key -> key.getKey().replace('.', '_').equals(wanted))
-                .findFirst()
-                .map(NamespacedKey::toString)
-                .orElse(null);
+        String sound = Sounds.find(warp.sound()).orElse(null);
         if (sound == null) {
-            this.plugin.getSLF4JLogger().warn("Warp {}: unknown sound '{}'.", warp.name(), warp.sound());
+            this.plugin.getSLF4JLogger().warn(Language.of("Warp {}: som desconhecido '{}'.",
+                    "Warp {}: unknown sound '{}'."), warp.name(), warp.sound());
             return;
         }
         player.playSound(player.getLocation(), sound, 1f, 1f);
@@ -210,7 +203,8 @@ public final class WarpCommand extends FeatureCommand {
         }
         // Some need extra data, such as a color, that the file cannot give.
         if (particle == null || particle.getDataType() != Void.class) {
-            this.plugin.getSLF4JLogger().warn("Warp {}: particle '{}' cannot be used.", warp.name(), warp.particle());
+            this.plugin.getSLF4JLogger().warn(Language.of("Warp {}: a partícula '{}' não pode ser usada.",
+                    "Warp {}: particle '{}' cannot be used."), warp.name(), warp.particle());
             return;
         }
         Location center = player.getLocation().add(0, 1, 0);

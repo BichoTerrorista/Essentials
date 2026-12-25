@@ -1,0 +1,131 @@
+# /home, /homes, /sethome, /delhome, /publica e /privar. As homes ficam salvas no banco de dados escolhido no começo do config.yml (SQLite ou MySQL).
+# Mensagem "" = não envia. Permissão "" = todos.
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+# Limites de homes. Pode adicionar quantos quiser, copiando um bloco.
+# Vale a MAIOR quantidade entre as permissões que o jogador tem. Quantidade -1 = sem limite.
+# Atenção: OP tem todas as permissões, então pega o maior limite da lista.
+limites:
+  - Nome: "Padrao"
+    Quantidade: 1
+    Permissao: ""
+  - Nome: "VIP"
+    Quantidade: 3
+    Permissao: "essentials.homes.vip"
+  - Nome: "MVP"
+    Quantidade: 5
+    Permissao: "essentials.homes.mvp"
+
+# Texto de {limite} quando não há limite.
+ilimitado: "∞"
+
+home:
+  comando: "home"
+  aliases: ["casa"]
+  ativado: true
+  # /home <jogador> <home> vai para uma home pública de outro jogador.
+  # Palavras de /home publica <home> e /home privada <home>. "" = sem o subcomando.
+  # Mudar exige reiniciar o servidor.
+  subcomando-publica: "publica"
+  subcomando-privada: "privada"
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    teleportado: "&aTeleportado para a home &f{home}&a."
+    nao-encontrada: "&cVocê não tem uma home chamada &f{home}&c."
+    mundo-indisponivel: "&cO mundo da home &f{home} &cnão está carregado."
+    mundo-bloqueado: "&cNão é permitido ir para uma home neste mundo."
+    # Ao ir para a home pública de outro jogador. placeholders: {home}, {jogador}
+    visitada: "&aTeleportado para a home &f{home} &ade &f{jogador}&a."
+    # A home não existe ou é privada (a resposta é a mesma, para não revelar homes privadas).
+    publica-nao-encontrada: "&f{jogador} &cnão tem uma home pública chamada &f{home}&c."
+
+homes:
+  comando: "homes"
+  aliases: ["casas"]
+  ativado: true
+  # Quantas homes aparecem em cada página da lista.
+  por-pagina: 20
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    # Lista mostrada por /home e /homes; <nl> quebra a linha.
+    # placeholders: {jogador}, {inicio}, {fim}, {quantidade}, {limite}, {homes}, {pagina}, {paginas}, {anterior}, {proxima}
+    casas: "&#00fb9aCasas de {jogador}: ({inicio}-{fim} de {quantidade})<nl><nl>{homes}<nl><nl>{anterior}&#00fb9aPágina &f{pagina}&#00fb9a/&f{paginas}{proxima}"
+    # Cada home da lista (clicar vai para ela) e o que fica entre uma e outra. placeholders: {home}
+    casa: "&f[{home}]"
+    separador: " &7· "
+    # Aparece ao passar o mouse em cima da home. "" = nada. placeholders: {home}, {visibilidade}
+    informacoes: "&#00fb9a{home}<nl>{visibilidade}"
+    # Textos de {visibilidade}.
+    visibilidade-privada: "&6Ø Privada"
+    visibilidade-publica: "&a✔ Pública"
+    # Botões para trocar de página; só aparecem quando existe outra página.
+    anterior: "&e[«] "
+    proxima: " &e[»]"
+    vazia: "&cVocê não tem nenhuma home. Use /{comando} <nome>."
+
+sethome:
+  comando: "sethome"
+  aliases: ["setcasa"]
+  ativado: true
+  # Nome usado em /sethome sem nome.
+  nome-padrao: "home"
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    definida: "&aHome &f{home} &adefinida ({quantidade}/{limite})."
+    atualizada: "&aHome &f{home} &aatualizada."
+    limite: "&cVocê atingiu o seu limite de homes ({quantidade}/{limite})."
+    nome-invalido: "&cUse apenas letras, números, _ e - (até 32)."
+    mundo-bloqueado: "&cVocê não pode marcar uma home neste mundo."
+
+delhome:
+  comando: "delhome"
+  aliases: ["delcasa"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    uso: "&cUse: /{comando} <nome>"
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    deletada: "&aHome &f{home} &adeletada."
+    nao-encontrada: "&cVocê não tem uma home chamada &f{home}&c."
+
+# Deixa uma home aberta para todos: qualquer jogador vai até ela com /home <jogador> <home>.
+# Toda home nova é privada.
+publica:
+  comando: "publica"
+  aliases: ["publicar"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    uso: "&cUse: /{comando} <nome>"
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    alterada: "&aA home &f{home} &aagora é pública. Outros jogadores podem usar &f/home {jogador} {home}&a."
+    ja-esta: "&eA home &f{home} &ejá é pública."
+    nao-encontrada: "&cVocê não tem uma home chamada &f{home}&c."
+
+# Volta a home para privada: só o dono usa.
+privar:
+  comando: "privar"
+  aliases: ["privada"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    uso: "&cUse: /{comando} <nome>"
+    sem-permissao: "&cVocê não tem permissão."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    alterada: "&aA home &f{home} &aagora é privada."
+    ja-esta: "&eA home &f{home} &ejá é privada."
+    nao-encontrada: "&cVocê não tem uma home chamada &f{home}&c."

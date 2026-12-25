@@ -1,0 +1,53 @@
+# ==========================================================
+#                STACK DE MOBS E DE ITENS
+# ==========================================================
+# Junta mobs iguais em um só mob, e itens iguais do chão em um só item, com a quantidade escrita em cima.
+# Menos entidades no mundo = menos lag.
+#
+# Cores: &0..&f  &l &o &n &m &k   |   hexadecimal: &#RRGGBB
+# Aplique as alterações com /essentials reload (vale também para o que já está no mundo).
+
+# ==========================================================
+#                           MOBS
+# ==========================================================
+# Só os mobs que nascem de spawners são juntados; os naturais nunca são.
+
+Mobs:
+  # Com false, nenhum mob novo é juntado; os stacks que já existem continuam funcionando.
+  Ativar: true
+
+  # Máximo de mobs em um stack (1 a 100000). Ao encher, o próximo mob começa outro stack.
+  Maximo: 100
+
+  # Distância, em blocos, em que um mob novo procura um stack do mesmo tipo para entrar (1 a 64).
+  Raio: 8.0
+
+  # true = os mobs stackados andam, atacam e reagem normalmente.
+  # false = ficam parados e não atacam.
+  IA: false
+
+  # Cada morte tira do stack um mob por spawner no chunk: 2 spawners = de 2 em 2, 3 = de 3 em 3...
+  # true = conta só os spawners do mesmo mob. false = conta todos os spawners do chunk.
+  Contar mesmo tipo: true
+
+  # Texto em cima do mob. "" = sem texto. placeholders: {quantidade}, {mob}
+  Holograma: "&e&l{quantidade}x &f{mob}"
+
+# ==========================================================
+#                      ITENS NO CHÃO
+# ==========================================================
+
+Itens:
+  # Com false, os itens voltam ao normal do jogo; os que já passaram de um pack continuam inteiros.
+  Ativar: true
+
+  # Máximo de itens em um stack (1 a 100000). Ao encher, começa outro.
+  # O stack some depois de 5 minutos no chão, como qualquer item; um item novo que entra renova o tempo.
+  Maximo: 1000
+
+  # Distância, em blocos, em que itens iguais se juntam (0.5 a 16).
+  # Um valor alto pode puxar itens através de paredes.
+  Raio: 2.0
+
+  # Texto em cima do item. "" = sem texto. placeholders: {quantidade}, {item}
+  Holograma: "&e&l{quantidade}x &f{item}"

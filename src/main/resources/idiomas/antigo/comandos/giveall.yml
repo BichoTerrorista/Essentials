@@ -1,0 +1,20 @@
+# /giveall - dá uma cópia do item da sua mão para todos os outros jogadores.
+# "comando" e "aliases" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "giveall"
+aliases: ["dartodos"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.giveall"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  sem-item: "&cVocê deve estar segurando um item."
+  sem-jogadores: "&cNão há outros jogadores online."
+  # Enviada para todos.
+  anuncio: "&e{player} deu &f{quantidade}x {item} &ea todos os jogadores."

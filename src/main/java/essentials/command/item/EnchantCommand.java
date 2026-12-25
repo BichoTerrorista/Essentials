@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.listener.EnchantLevelListener;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -33,13 +34,13 @@ public final class EnchantCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Enchant the item in your hand";
+        return Language.of("Encanta o item da sua mão", "Enchant the item in your hand");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.executes(context -> usage(context.getSource().getSender()))
-                .then(Commands.argument("enchantment", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("enchantment"), StringArgumentType.word())
                         .suggests((context, builder) -> suggest(
                                 RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).stream()
                                         .map(enchantment -> enchantment.getKey())
@@ -49,15 +50,15 @@ public final class EnchantCommand extends FeatureCommand {
                                 builder))
                         .executes(context -> usage(context.getSource().getSender()))
                         // 255 is the highest level the game can store.
-                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 255))
+                        .then(Commands.argument(Language.argument("level"), IntegerArgumentType.integer(1, 255))
                                 .executes(context -> {
                                     Player player = allowedPlayer(context.getSource());
                                     if (player == null) {
                                         return 0;
                                     }
                                     return enchant(player,
-                                            StringArgumentType.getString(context, "enchantment"),
-                                            IntegerArgumentType.getInteger(context, "level"));
+                                            StringArgumentType.getString(context, Language.argument("enchantment")),
+                                            IntegerArgumentType.getInteger(context, Language.argument("level")));
                                 })));
     }
 

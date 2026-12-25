@@ -1,0 +1,28 @@
+# /vanish - become invisible to the other players.
+# While vanished: disappears from the tab, the player count and the server list, does not break, place or pick up,
+# does not interact or attack and causes no join, quit, death or advancement message.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "vanish"
+aliases: ["v"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.vanish"
+  # Who still sees the vanished players. By default nobody has it, not even OPs. "" = nobody.
+  others: "essentials.vanish.ver"
+
+# Prevents chatting while vanished, so that you do not give yourself away.
+block-chat: true
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  enabled: "&aYou are now vanished."
+  disabled: "&cYou are no longer vanished."
+  # Stays in the action bar while vanished. {others} = other vanished players.
+  actionbar: "&cYou are invisible (vanish). &7Others vanished: {others}"
+  chat-blocked: "&cYou are vanished. Leave it to use the chat."

@@ -3,6 +3,7 @@ package essentials.command.kit;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import essentials.config.Language;
 import essentials.kit.Durations;
 import essentials.kit.KitService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -21,20 +22,20 @@ public final class CreateKitCommand extends KitAdminCommand {
 
     @Override
     protected String description() {
-        return "Create a kit";
+        return Language.of("Cria um kit", "Create a kit");
     }
 
     @Override
     protected void build(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.executes(context -> usage(allowedSender(context.getSource())))
-                .then(Commands.argument("kit", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("kit"), StringArgumentType.word())
                         .executes(context -> usage(allowedSender(context.getSource())))
-                        .then(Commands.argument("rest", StringArgumentType.greedyString())
+                        .then(Commands.argument(Language.argument("rest"), StringArgumentType.greedyString())
                                 .executes(context -> {
                                     CommandSender sender = allowedSender(context.getSource());
                                     return sender == null ? 0 : create(sender,
-                                            StringArgumentType.getString(context, "kit"),
-                                            StringArgumentType.getString(context, "rest").trim());
+                                            StringArgumentType.getString(context, Language.argument("kit")),
+                                            StringArgumentType.getString(context, Language.argument("rest")).trim());
                                 })));
     }
 

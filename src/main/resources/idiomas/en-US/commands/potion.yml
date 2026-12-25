@@ -1,0 +1,78 @@
+# /potion and /stack
+#
+# /potion <effect> [level] [seconds]
+#   Examples: /potion strength       (level 1, 3 minutes)
+#             /potion speed 2 60
+#   Holding a potion (normal, splash, lingering) or an arrow with an effect, the effect is
+#   added to it; otherwise, you get a new potion.
+# /potion clear     removes the effects added to the potion in your hand
+#
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "potion"
+aliases: ["pot"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.potion"
+
+# Maximum stack size for the /stack command (potions), from 1 to 99.
+stack-limit: 64
+
+# Extra effect names accepted by /potion. The names of the game also work.
+effect-names:
+  speed: "speed"
+  slow: "slowness"
+  haste: "haste"
+  fatigue: "mining_fatigue"
+  strength: "strength"
+  heal: "instant_health"
+  harm: "instant_damage"
+  jump: "jump_boost"
+  confusion: "nausea"
+  regen: "regeneration"
+  resist: "resistance"
+  fire_resist: "fire_resistance"
+  breathing: "water_breathing"
+  invis: "invisibility"
+  blind: "blindness"
+  nightvision: "night_vision"
+  hungry: "hunger"
+  weak: "weakness"
+  toxic: "poison"
+  decay: "wither"
+  extra_health: "health_boost"
+  absorb: "absorption"
+  satiety: "saturation"
+  glow: "glowing"
+  levitate: "levitation"
+  lucky: "luck"
+  bad_luck: "unluck"
+  slowfall: "slow_falling"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <effect> [level] [seconds] &7or &c/{command} clear"
+  unknown: "&cUnknown effect: {effect}."
+  added: "&aEffect {effect} {level} ({seconds}s) added to the potion."
+  cleared: "&aEffects removed from the potion."
+  no-potion: "&cYou must be holding a potion."
+  # Name of the new potions.
+  name: "&dCustom potion"
+
+# /stack  joins the equal potions in the inventory.
+stack:
+  enabled: true
+  command: "stack"
+  aliases: ["stackpotions"]
+  permissions:
+    use: "essentials.stack"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    stacked: "&aPotions stacked."
+    nothing: "&cThere are no potions to stack."

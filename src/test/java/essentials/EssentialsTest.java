@@ -2,6 +2,7 @@ package essentials;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,7 @@ import essentials.storage.Database;
 import essentials.storage.PlayerPrefs;
 import essentials.whitelist.WhitelistService;
 import essentials.kit.Durations;
+import essentials.nick.NickService;
 import essentials.kit.KitEditorHolder;
 import essentials.kit.KitService;
 import essentials.message.MessageStyle;
@@ -43,6 +45,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.FurnaceRecipe;
 import java.io.File;
+import java.lang.reflect.Field;
+import essentials.config.FileLayout;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.sql.DriverManager;
+import java.sql.Connection;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
@@ -70,8 +78,6 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 import essentials.hook.Money;
@@ -97,13 +103,13 @@ class EssentialsTest {
         this.plugin = MockBukkit.load(Essentials.class);
         // The welcome text would be in front of the messages the tests read.
         try {
-            edit("config.yml", "Boas vindas chat", "");
-            edit("config.yml", "Boas vindas comandos", List.of());
+            edit("config.yml", "boas-vindas-chat", "");
+            edit("config.yml", "boas-vindas-comandos", List.of());
             // MockBukkit does not implement the number format of a sidebar, which the default file uses.
-            edit("config.yml", "Protecao comandos ativar", false);
-            edit("tab.yml", "Ativar", false);
-            edit("scoreboard.yml", "Ativar", false);
-            edit("scoreboard.yml", "Ocultar numeros", false);
+            edit("config.yml", "protecao-comandos-ativado", false);
+            edit("sistemas/tab.yml", "ativado", false);
+            edit("sistemas/scoreboard.yml", "ativado", false);
+            edit("sistemas/scoreboard.yml", "ocultar-numeros", false);
         } catch (IOException | InvalidConfigurationException exception) {
             throw new IllegalStateException(exception);
         }
@@ -125,6 +131,13 @@ class EssentialsTest {
         yaml.load(file);
         yaml.set(key, value);
         yaml.save(file);
+    }
+
+    /** Puts in place a file as it came before the names were standardized. */
+    private void legacy(String path) throws IOException {
+        try (java.io.InputStream old = this.plugin.getResource("idiomas/antigo/" + path)) {
+            Files.write(new File(this.plugin.getDataFolder(), path).toPath(), old.readAllBytes());
+        }
     }
 
     private static String plain(Component component) {
@@ -154,7 +167,7 @@ class EssentialsTest {
 
     @Test
     void brokenFileKeepsPreviousConfiguration() throws Exception {
-        edit("config.yml", "Morte item vazio", "novo");
+        edit("config.yml", "morte-item-vazio", "novo");
         Files.writeString(new File(this.plugin.getDataFolder(), "comandos/gamemode.yml").toPath(), "a: [");
 
         assertFalse(this.plugin.reload());
@@ -194,7 +207,7 @@ class EssentialsTest {
         this.server.getPluginManager().callEvent(hidden);
         assertNull(hidden.joinMessage());
 
-        edit("config.yml", "Entrada mensagem", "&a+ {player}");
+        edit("config.yml", "entrada-mensagem", "&a+ {player}");
         assertTrue(this.plugin.reload());
 
         PlayerJoinEvent custom = new PlayerJoinEvent(player, Component.text("vanilla"));
@@ -255,6 +268,22 @@ class EssentialsTest {
         assertEquals(GameMode.CREATIVE, player.getGameMode());
     }
 
+    /** Every command with every permission left blank, as a player that has none. */
+    @Test
+    void everyBlankPermissionOpensItsCommand() throws Exception {
+        PlayerMock player = this.server.addPlayer();
+        for (File file : new File(this.plugin.getDataFolder(), "comandos").listFiles()) {
+            String text = Files.readString(file.toPath());
+            Files.writeString(file.toPath(), text.replaceAll("\"essentials\\.[^\"]*\"", "\"\""));
+        }
+        List<String> closed = this.plugin.commands().stream().map(command -> command.config())
+                .filter(config -> !essentials.command.CommandConfig.allowed(player, config.usePermission())).map(config -> config.name()).toList();
+        assertFalse(closed.isEmpty());
+        assertTrue(this.plugin.reload());
+        assertEquals(List.of(), this.plugin.commands().stream().map(command -> command.config())
+                .filter(config -> !essentials.command.CommandConfig.allowed(player, config.usePermission())).map(config -> config.name()).toList());
+    }
+
     @Test
     void emptyMessageIsNotSent() throws Exception {
         PlayerMock player = this.server.addPlayer();
@@ -281,6 +310,59 @@ class EssentialsTest {
     }
 
     @Test
+    void nickChangesOnlyTheColorAndIsKept() throws Exception {
+        PlayerMock player = this.server.addPlayer("Steve");
+        player.setOp(true);
+
+        player.performCommand("nick &e");
+        assertEquals("§eSteve", shownName(player));
+        player.performCommand("nick &eOutro");
+        assertEquals("§eSteve", shownName(player));
+
+        // Without the permission the normal name comes back, and the color returns with it.
+        player.setOp(false);
+        assertEquals("Steve", shownName(player));
+        player.setOp(true);
+        assertEquals("§eSteve", shownName(player));
+
+        // Only the placeholder has the color.
+        assertEquals("Steve", PlainTextComponentSerializer.plainText().serialize(player.displayName()));
+        assertNull(player.displayName().color());
+
+        this.plugin.onDisable();
+        assertEquals("&e", storedNick());
+    }
+
+    @Test
+    void nickResetIsForgotten() throws Exception {
+        PlayerMock player = this.server.addPlayer("Steve");
+        player.setOp(true);
+        player.performCommand("nick <gradient:#FF0000:#0000FF>");
+        assertNotEquals("Steve", shownName(player));
+
+        player.performCommand("nick resetar");
+        assertEquals("Steve", shownName(player));
+        this.plugin.onDisable();
+        assertNull(storedNick());
+    }
+
+    /** What %essentials_nick% answers. */
+    private String shownName(PlayerMock player) throws ReflectiveOperationException {
+        Field nicks = Essentials.class.getDeclaredField("nicks");
+        nicks.setAccessible(true);
+        return ((NickService) nicks.get(this.plugin)).placeholder(player);
+    }
+
+    private String storedNick() throws Exception {
+        File file = new File(this.plugin.getDataFolder(), FileLayout.DATABASE);
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
+                Statement statement = connection.createStatement();
+                ResultSet rows = statement.executeQuery("SELECT color FROM nicks")) {
+            return rows.next() ? rows.getString(1) : null;
+        }
+    }
+
+    @Test
     void setSpawnIsSavedAndUsedBySpawn() {
         World world = this.server.addSimpleWorld("lobby");
         PlayerMock player = addTeleportingPlayer();
@@ -291,22 +373,141 @@ class EssentialsTest {
         this.server.getScheduler().performTicks(5);
         this.plugin.onDisable();
 
-        assertTrue(new File(this.plugin.getDataFolder(), "locations.yml").exists());
+        assertTrue(new File(this.plugin.getDataFolder(), "dados/locations.yml").exists());
         player.teleport(new Location(world, 100, 80, 100));
         player.performCommand("spawn");
         this.server.getScheduler().performTicks(5);
         assertEquals(10, player.getLocation().getBlockX());
     }
 
+    private PlayerMock playerWith(String... permissions) {
+        PlayerMock player = addTeleportingPlayer();
+        for (String permission : permissions) {
+            player.addAttachment(this.plugin, permission, true);
+        }
+        return player;
+    }
+
+    private int xAfter(PlayerMock player, String command) {
+        player.teleport(new Location(player.getWorld(), 500, 80, 500));
+        player.performCommand(command);
+        this.server.getScheduler().performTicks(5);
+        return player.getLocation().getBlockX();
+    }
+
+    @Test
+    void thePlacesOfTheVipsAndTheShops() {
+        World world = this.server.addSimpleWorld("lobby");
+        PlayerMock admin = addTeleportingPlayer();
+        admin.setOp(true);
+        PlayerMock vip = playerWith("essentials.spawn.vip", "essentials.vip");
+        PlayerMock normal = addTeleportingPlayer();
+
+        assertEquals(500, xAfter(normal, "loja"), "not set yet");
+        admin.teleport(new Location(world, 10, 70, 0));
+        admin.performCommand("setspawn");
+        assertEquals(10, xAfter(vip, "spawn"), "no VIP spawn yet");
+        int x = 20;
+        for (String command : List.of("setspawnvip", "setloja", "setlojavip")) {
+            admin.teleport(new Location(world, x, 70, 0));
+            admin.performCommand(command);
+            normal.performCommand(command);
+            x += 10;
+        }
+        this.server.getScheduler().performTicks(5);
+
+        assertEquals(20, xAfter(vip, "spawn"));
+        assertEquals(10, xAfter(normal, "spawn"));
+        assertEquals(30, xAfter(normal, "loja"));
+        assertEquals(30, xAfter(vip, "loja"));
+        assertEquals(40, xAfter(vip, "vip"));
+        assertEquals(500, xAfter(normal, "vip"), "needs the permission");
+
+        this.plugin.onDisable();
+        var saved = new essentials.place.PlaceService(this.plugin);
+        saved.load();
+        for (var place : essentials.place.Place.values()) {
+            assertEquals(10 + 10 * place.ordinal(), saved.location(place).orElseThrow().getBlockX());
+        }
+    }
+
+    @Test
+    void theOldSpawnFilesBecomeOneWithTheSameValues() throws Exception {
+        java.nio.file.Path folder = this.plugin.getDataFolder().toPath().resolve("comandos");
+        java.nio.file.Path spawn = folder.resolve("spawn.yml");
+        java.nio.file.Path setSpawn = folder.resolve("setspawn.yml");
+        String fresh = Files.readString(spawn);
+        // The names of before the standard in one, the current ones in the other.
+        Files.writeString(spawn, """
+                # minha nota
+                ativado: true
+                comando: "hub"
+                aliases: ["a", "b"]
+                permissoes:
+                  usar: "meu.spawn"
+                mensagens:
+                  teleportado: "&aOi \\"tu\\" # sim"
+                """);
+        Files.writeString(setSpawn, """
+                ativado: false
+                comando: "setspawn"
+                outros-nomes: []
+                permissoes:
+                  usar: "minha.permissao"
+                mensagens:
+                  spawn-definido: ""
+                """);
+        essentials.config.SpawnFiles.update(this.plugin);
+
+        assertFalse(Files.exists(setSpawn));
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(spawn.toFile());
+        assertEquals("hub", yaml.getString("spawn.comando"));
+        assertEquals(List.of("a", "b"), yaml.getStringList("spawn.outros-nomes"));
+        assertEquals("meu.spawn", yaml.getString("spawn.permissoes.usar"));
+        assertEquals("essentials.spawn.vip", yaml.getString("spawn.permissoes.vip"));
+        assertEquals("&aOi \"tu\" # sim", yaml.getString("spawn.mensagens.teleportado"));
+        assertFalse(yaml.getBoolean("setspawn.ativado"));
+        assertEquals(List.of(), yaml.getStringList("setspawn.outros-nomes"));
+        assertEquals("minha.permissao", yaml.getString("setspawn.permissoes.usar"));
+        assertEquals("", yaml.getString("setspawn.mensagens.spawn-definido"));
+        assertTrue(yaml.getBoolean("setspawnvip.ativado"));
+        String text = Files.readString(spawn);
+        assertTrue(text.startsWith(fresh.substring(0, fresh.indexOf("spawn:\n"))), "keeps the comments of the file");
+
+        // A second start changes nothing, and one on its own is enough.
+        essentials.config.SpawnFiles.update(this.plugin);
+        assertEquals(text, Files.readString(spawn));
+        Files.delete(spawn);
+        Files.writeString(setSpawn, "enabled: false\ncommand: \"setspawn\"\nmessages:\n  spawn-set: \"&aSpawn set at your position.\"\n");
+        essentials.config.SpawnFiles.update(this.plugin);
+        assertEquals(fresh.replace("setspawn:\n  ativado: true", "setspawn:\n  ativado: false"), Files.readString(spawn));
+    }
+
+    /** The names of the servers come with examples once; the ones the admin removed do not come back. */
+    @Test
+    void serverNamesAreAddedToAnOldFileOnlyOnce() throws Exception {
+        java.nio.file.Path file = this.plugin.getDataFolder().toPath().resolve("comandos/online.yml");
+        Files.writeString(file, "comando: \"online\"\nmensagens:\n  online: \"&eHá &f{quantidade} &ejogadores online.\"\n");
+        var yaml = essentials.config.YamlFiles.load(this.plugin, "comandos/online.yml");
+        assertEquals("&bLobby", yaml.getString("nomes-dos-servidores.lobby"));
+        assertEquals("&eJogadores online: &f{quantidade}", yaml.getString("mensagens.online"));
+
+        Files.writeString(file, Files.readString(file).replace("  lobby: \"&bLobby\"\n", "")
+                .replace("survival: \"&aSurvival\"", "rankup: \"&cRank UP\""));
+        String mine = Files.readString(file);
+        essentials.config.YamlFiles.load(this.plugin, "comandos/online.yml");
+        assertEquals(mine, Files.readString(file));
+    }
+
     @Test
     void newOptionsAreAddedToOldFiles() throws Exception {
-        edit("config.yml", "Luz ativar ao entrar", null);
-        edit("config.yml", "Morte item vazio", "meu punho");
+        edit("config.yml", "luz-ao-entrar", null);
+        edit("config.yml", "morte-item-vazio", "meu punho");
 
         assertTrue(this.plugin.reload());
 
         String saved = Files.readString(new File(this.plugin.getDataFolder(), "config.yml").toPath());
-        assertTrue(saved.contains("Luz ativar ao entrar: true"));
+        assertTrue(saved.contains("luz-ao-entrar: true"));
         assertTrue(saved.contains("meu punho"));
     }
 
@@ -351,10 +552,10 @@ class EssentialsTest {
         this.plugin.onDisable();
         YamlConfiguration file = YamlConfiguration.loadConfiguration(
                 new File(this.plugin.getDataFolder(), "warps/loja.yml"));
-        assertEquals(List.of("Name", "Permission", "Chat", "Title", "Actionbar", "Location", "Sound",
-                "Particula", "Tempo"), List.copyOf(file.getKeys(false)));
-        assertEquals("essentials.warp.loja", file.getString("Permission"));
-        assertTrue(file.getString("Location").startsWith("hub;4"));
+        assertEquals(List.of("nome", "permissao", "chat", "titulo", "actionbar", "local", "espera",
+                "som", "particula"), List.copyOf(file.getKeys(false)));
+        assertEquals("essentials.warp.loja", file.getString("permissao"));
+        assertTrue(file.getString("local").startsWith("hub;4"));
 
         while (admin.nextComponentMessage() != null) {
             // Only the answer of the list matters.
@@ -411,8 +612,8 @@ class EssentialsTest {
 
         YamlConfiguration file = YamlConfiguration.loadConfiguration(
                 new File(this.plugin.getDataFolder(), "warps/loja.yml"));
-        assertEquals("essentials.warp.loja", file.getString("Permission"));
-        assertFalse(file.getString("Chat").isEmpty());
+        assertEquals("essentials.warp.loja", file.getString("permissao"));
+        assertFalse(file.getString("chat").isEmpty());
     }
 
     @Test
@@ -622,7 +823,7 @@ class EssentialsTest {
             // drop what was sent before
         }
         other.performCommand("online");
-        assertTrue(plain(other.nextComponentMessage()).endsWith("Há 1 jogadores online."));
+        assertTrue(plain(other.nextComponentMessage()).endsWith("Jogadores online: 1"));
         other.performCommand("ping " + admin.getName());
         assertTrue(plain(other.nextComponentMessage()).contains("não está online"));
 
@@ -768,7 +969,7 @@ class EssentialsTest {
 
         File file = new File(this.plugin.getDataFolder(), "kits/vip.yml");
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        assertEquals(List.of("Name", "Display", "Permission", "Delay", "Criado", "Items"), List.copyOf(yaml.getKeys(false)));
+        assertEquals(List.of("nome", "nome-exibido", "permissao", "espera", "criado", "itens"), List.copyOf(yaml.getKeys(false)));
 
         admin.performCommand("editarkit delay vip 0");
         player.performCommand("kit vip");
@@ -961,7 +1162,9 @@ class EssentialsTest {
         player.performCommand("sethome mina");
         assertEquals("Home mina definida (2/3).", plain(player.nextComponentMessage()));
         player.performCommand("homes");
-        assertEquals("Suas homes (2/3): casa, mina", plain(player.nextComponentMessage()));
+        Component list = player.nextComponentMessage();
+        assertEquals("Casas de " + player.getName() + ": (1-2 de 2)\n\n[casa] · [mina]\n\nPágina 1/1", plain(list));
+        assertEquals(List.of("/home casa", "/home mina"), clicks(list));
 
         player.teleport(new Location(world, 90, 70, 90));
         player.performCommand("home CASA");
@@ -975,15 +1178,127 @@ class EssentialsTest {
         assertEquals("Você não tem uma home chamada mina.", plain(player.nextComponentMessage()));
 
         this.server.getPluginManager().disablePlugin(this.plugin);
-        assertTrue(new File(this.plugin.getDataFolder(), "database.db").exists());
+        assertTrue(new File(this.plugin.getDataFolder(), "dados/database.db").exists());
         Database storage = Database.open(this.plugin, DatabaseSettings.sqlite());
         HomeService stored = new HomeService(this.plugin);
         stored.open(storage);
         assertEquals(List.of("casa"), stored.names(player.getUniqueId()));
         storage.close();
         // The journal and shared-memory files that keep a crash from losing what was saved.
-        assertTrue(new File(this.plugin.getDataFolder(), "database.db-wal").exists()
-                || new File(this.plugin.getDataFolder(), "database.db").length() > 0);
+        assertTrue(new File(this.plugin.getDataFolder(), "dados/database.db-wal").exists()
+                || new File(this.plugin.getDataFolder(), "dados/database.db").length() > 0);
+    }
+
+    @Test
+    void aHomeIsPrivateUntilItsOwnerOpensIt() throws Exception {
+        World world = this.server.addSimpleWorld("base");
+        PlayerMock owner = addTeleportingPlayer();
+        PlayerMock guest = addTeleportingPlayer();
+        owner.teleport(new Location(world, 7, 70, 7));
+        owner.performCommand("sethome casa");
+        owner.nextComponentMessage();
+        String visit = "home " + owner.getName().toLowerCase(java.util.Locale.ROOT) + " casa";
+        String refusal = owner.getName().toLowerCase(java.util.Locale.ROOT) + " não tem uma home pública chamada casa.";
+
+        guest.performCommand(visit);
+        this.server.getScheduler().performTicks(2);
+        assertEquals(refusal, plain(guest.nextComponentMessage()));
+        owner.performCommand("home");
+        assertEquals("casa\nØ Privada", hover(owner.nextComponentMessage()));
+
+        owner.performCommand("home publica casa");
+        assertTrue(plain(owner.nextComponentMessage()).startsWith("A home casa agora é pública."));
+        owner.performCommand("publica casa");
+        assertEquals("A home casa já é pública.", plain(owner.nextComponentMessage()));
+        // Moving it does not close it.
+        owner.performCommand("sethome casa");
+        owner.nextComponentMessage();
+        owner.performCommand("home");
+        assertEquals("casa\n✔ Pública", hover(owner.nextComponentMessage()));
+        guest.performCommand(visit);
+        this.server.getScheduler().performTicks(3);
+        assertEquals(7, guest.getLocation().getBlockX());
+        guest.nextComponentMessage();
+        // Nobody opens the home of someone else.
+        guest.performCommand("privar casa");
+        assertEquals("Você não tem uma home chamada casa.", plain(guest.nextComponentMessage()));
+
+        // The owner does not have to be online.
+        // MockBukkit has no top inventory until one is opened.
+        owner.openInventory(this.server.createInventory(null, 9));
+        guest.openInventory(this.server.createInventory(null, 9));
+        owner.disconnect();
+        guest.performCommand(visit);
+        this.server.getScheduler().performTicks(3);
+        assertTrue(plain(guest.nextComponentMessage()).startsWith("Teleportado para a home casa de "));
+        owner.reconnect();
+        while (owner.nextComponentMessage() != null) {
+            // Whatever joining says.
+        }
+        owner.performCommand("home privada casa");
+        assertEquals("A home casa agora é privada.", plain(owner.nextComponentMessage()));
+        guest.performCommand(visit);
+        this.server.getScheduler().performTicks(3);
+        assertEquals(refusal, plain(guest.nextComponentMessage()));
+        owner.performCommand("home publica");
+        assertEquals("Use: /home publica <nome>", plain(owner.nextComponentMessage()));
+    }
+
+    @Test
+    void theHomeListHasPages() throws Exception {
+        edit("comandos/home.yml", "homes.por-pagina", 2);
+        edit("comandos/home.yml", "limites", List.of(java.util.Map.of("Nome", "x", "Quantidade", -1, "Permissao", "")));
+        assertTrue(this.plugin.reload());
+        PlayerMock player = this.server.addPlayer();
+        for (String name : List.of("a", "b", "c")) {
+            player.performCommand("sethome " + name);
+            player.nextComponentMessage();
+        }
+
+        player.performCommand("home");
+        Component first = player.nextComponentMessage();
+        assertTrue(plain(first).endsWith("(1-2 de 3)\n\n[a] · [b]\n\nPágina 1/2 [»]"), plain(first));
+        assertEquals(List.of("/home a", "/home b", "/homes 2"), clicks(first));
+        player.performCommand("homes 9");
+        Component last = player.nextComponentMessage();
+        assertTrue(plain(last).endsWith("(3-3 de 3)\n\n[c]\n\n[«] Página 2/2"), plain(last));
+    }
+
+    @Test
+    void theHomesOfAnOlderDatabaseStayPrivate() throws Exception {
+        this.server.getPluginManager().disablePlugin(this.plugin);
+        java.util.UUID player = java.util.UUID.randomUUID();
+        Database storage = Database.open(this.plugin, DatabaseSettings.sqlite());
+        storage.call(connection -> {
+            try (var statement = connection.createStatement()) {
+                statement.execute("DROP TABLE homes");
+                statement.execute("CREATE TABLE homes (player VARCHAR(36) NOT NULL, name VARCHAR(32) NOT NULL, "
+                        + "world VARCHAR(255) NOT NULL, x DOUBLE NOT NULL, y DOUBLE NOT NULL, z DOUBLE NOT NULL, "
+                        + "yaw DOUBLE NOT NULL, pitch DOUBLE NOT NULL, PRIMARY KEY (player, name))");
+                return statement.executeUpdate("INSERT INTO homes VALUES ('" + player + "', 'casa', 'w', 1, 2, 3, 0, 0)");
+            }
+        });
+        HomeService old = new HomeService(this.plugin);
+        old.open(storage);
+        assertEquals(1, old.find(player, "casa").x());
+        assertFalse(old.isPublic(player, "casa"));
+        old.setPublic(player, "casa", "Dono");
+        storage.close();
+
+        storage = Database.open(this.plugin, DatabaseSettings.sqlite());
+        HomeService again = new HomeService(this.plugin);
+        again.open(storage);
+        assertTrue(again.isPublic(player, "casa"));
+        assertEquals(player, again.findOwner("DONO").join());
+        storage.close();
+    }
+
+    private static String hover(Component component) {
+        if (component.hoverEvent() != null && component.hoverEvent().value() instanceof Component text) {
+            return plain(text);
+        }
+        return component.children().stream().map(EssentialsTest::hover)
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     /** The commands run by the clickable parts of a message, in order. */
@@ -1013,7 +1328,7 @@ class EssentialsTest {
     @Test
     void homeBlacklistWorldComesFromTheGeneralConfig() throws Exception {
         World world = this.server.addSimpleWorld("proibido");
-        edit("config.yml", "Home blacklist world", List.of("Proibido"));
+        edit("config.yml", "home-mundos-proibidos", List.of("Proibido"));
         assertTrue(this.plugin.reload());
         PlayerMock player = this.server.addPlayer();
         player.teleport(new Location(world, 0, 70, 0));
@@ -1049,7 +1364,7 @@ class EssentialsTest {
         String line = YamlConfiguration.loadConfiguration(
                 new File(this.plugin.getDataFolder(), "comandos/tag.yml")).getString("mensagens.linha");
         Component button = mini.deserialize(essentials.message.LegacyFormat.toMiniMessage(line),
-                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.parsed("player", "Zeca"),
+                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.parsed("jogador", "Zeca"),
                 net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.parsed("grupo", "vip"),
                 net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.parsed("comando", "tag"),
                 net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("nome", "VIP"));
@@ -1060,11 +1375,11 @@ class EssentialsTest {
 
     @Test
     void commandProtectionOnlyLetsTheListedCommandsThrough() throws Exception {
-        edit("config.yml", "Protecao comandos ativar", true);
-        edit("config.yml", "Protecao comandos plugins", List.of());
-        edit("config.yml", "Protecao comandos bloqueados", List.of("home2*"));
-        edit("config.yml", "Protecao comandos permitidos", List.of("spawn", "home*"));
-        edit("config.yml", "Protecao comandos staff permitidos", List.of("ban"));
+        edit("config.yml", "protecao-comandos-ativado", true);
+        edit("config.yml", "protecao-comandos-plugins", List.of());
+        edit("config.yml", "protecao-comandos-bloqueados", List.of("home2*"));
+        edit("config.yml", "protecao-comandos-permitidos", List.of("spawn", "home*"));
+        edit("config.yml", "protecao-comandos-staff-permitidos", List.of("ban"));
         assertTrue(this.plugin.reload());
         PlayerMock player = this.server.addPlayer("Jogador");
         PlayerMock staff = this.server.addPlayer("Staff");
@@ -1087,7 +1402,7 @@ class EssentialsTest {
         this.server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerCommandSendEvent(player, shown));
         assertEquals(List.of("spawn", "homeset"), shown);
         assertTrue(YamlConfiguration.loadConfiguration(new File(this.plugin.getDataFolder(), "config.yml"))
-                .getStringList("Protecao comandos bloqueados").contains("home2*"));
+                .getStringList("protecao-comandos-bloqueados").contains("home2*"));
     }
 
     /** @return whether the command was cancelled */
@@ -1115,7 +1430,7 @@ class EssentialsTest {
     void whitelistKeepsStrangersOut() throws Exception {
         PlayerMock admin = this.server.addPlayer("Admin");
         admin.setOp(true);
-        admin.performCommand("whitelist add Amigo");
+        admin.performCommand("whitelist adicionar Amigo");
         admin.performCommand("whitelist on");
 
         assertEquals(AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST, login("Estranho").getLoginResult());
@@ -1126,7 +1441,7 @@ class EssentialsTest {
         assertTrue(this.plugin.reload());
         assertEquals(AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST, login("Estranho").getLoginResult());
 
-        admin.performCommand("whitelist off");
+        admin.performCommand("whitelist desligar");
         assertEquals(AsyncPlayerPreLoginEvent.Result.ALLOWED, login("Estranho").getLoginResult());
     }
 
@@ -1135,7 +1450,7 @@ class EssentialsTest {
         File file = new File(this.plugin.getDataFolder(), "config.yml");
         // As the server owner would have it: untouched since the test setup.
         Files.writeString(file.toPath(), new String(
-                this.plugin.getResource("config.yml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                this.plugin.getResource("idiomas/pt-BR/config.yml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
                 .replace("\r\n", "\n"));
         String before = Files.readString(file.toPath());
         PlayerMock admin = this.server.addPlayer("Admin");
@@ -1144,7 +1459,7 @@ class EssentialsTest {
         admin.performCommand("whitelist on");
         this.plugin.flushFiles();
 
-        assertEquals(before.replace("Whitelist ativar: false", "Whitelist ativar: true"),
+        assertEquals(before.replace("whitelist-ativado: false", "whitelist-ativado: true"),
                 Files.readString(file.toPath()));
     }
 
@@ -1215,7 +1530,7 @@ class EssentialsTest {
         assertEquals(1, world.getEntitiesByClass(Item.class).size());
 
         // Switched on, a player without any tier gets nothing.
-        edit("spawner.yml", "Chances.Ativar", true);
+        edit("sistemas/spawner.yml", "chances.ativado", true);
         assertTrue(this.plugin.reload());
         new BlockBreakEvent(block, player).callEvent();
 
@@ -1292,8 +1607,8 @@ class EssentialsTest {
 
     @Test
     void newcomersSeeTheWelcomeAndRunItsCommands() throws Exception {
-        edit("config.yml", "Boas vindas chat", "&fOi {player}");
-        edit("config.yml", "Boas vindas comandos", List.of("gm 1"));
+        edit("config.yml", "boas-vindas-chat", "&fOi {player}");
+        edit("config.yml", "boas-vindas-comandos", List.of("gm 1"));
         edit("comandos/gamemode.yml", "permissoes.usar", "");
         assertTrue(this.plugin.reload());
 
@@ -1305,9 +1620,37 @@ class EssentialsTest {
     }
 
     @Test
+    void theWelcomeOfAnEarlierVersionBecomesAList() throws Exception {
+        File config = new File(this.plugin.getDataFolder(), "config.yml");
+        String before = "Extra: 'x'\r\n# Mensagem no chat, só para quem entrou. '' (vazio) não mostra.\r\n"
+                + "Boas vindas chat: ";
+        String after = "\r\n\r\n# minha nota\r\nMeu: 1 # fica\r\n";
+        String header = "config-version: 1\r\n";
+        Files.writeString(config.toPath(), header + before + "|\r\n\r\n  &f Seja d'agua: &6&lMeu\r\n\r\n  # {player}"
+                + after);
+        assertTrue(this.plugin.reload());
+
+        String saved = Files.readString(config.toPath());
+        assertTrue(saved.contains("[] não mostra.\r\nboas-vindas-chat:\r\n  - \"\"\r\n"
+                + "  - \"&f Seja d'agua: &6&lMeu\"\r\n  - \"\"\r\n  - \"# {player}\"\r\n"), saved);
+        // The options this short file lacks go between the two.
+        assertTrue(saved.contains(after), saved);
+        PlayerMock player = this.server.addPlayer();
+        assertEquals("\n Seja d'agua: Meu\n\n# " + player.getName(), plain(player.nextComponentMessage()));
+
+        // Nothing changes from then on, and an empty text becomes an empty list.
+        assertTrue(this.plugin.reload());
+        assertEquals(saved, Files.readString(config.toPath()));
+        Files.writeString(config.toPath(), header + before + "''" + after);
+        assertTrue(this.plugin.reload());
+        assertTrue(Files.readString(config.toPath()).contains("boas-vindas-chat: []\r\n"));
+        assertNull(this.server.addPlayer().nextComponentMessage());
+    }
+
+    @Test
     void reservedPlacesAreKeptForTheBypass() throws Exception {
-        edit("config.yml", "Vagas limite", 2);
-        edit("config.yml", "Vagas reservadas", 1);
+        edit("config.yml", "vagas-limite", 2);
+        edit("config.yml", "vagas-reservadas", 1);
         assertTrue(this.plugin.reload());
 
         PlayerMock first = this.server.addPlayer("Primeiro");
@@ -1369,6 +1712,7 @@ class EssentialsTest {
                 "  uso: '{prefix}&cUse'",
                 ""));
         Files.writeString(new File(folder, "whitelist.yml").toPath(), "ativada: true\njogadores: []\n");
+        legacy("comandos/hat.yml");
         edit("comandos/hat.yml", "bloqueados", List.of("STONE"));
         edit("comandos/gamemode.yml", "mensagens.uso", "{prefix}&cUse /{comando}");
 
@@ -1376,13 +1720,13 @@ class EssentialsTest {
 
         String saved = Files.readString(new File(folder, "config.yml").toPath());
         assertFalse(saved.contains("prefix"));
-        assertTrue(saved.indexOf("recarregado:") > saved.indexOf("Delay commands:"));
+        assertTrue(saved.indexOf("recarregado:") > saved.indexOf("espera-comandos:"));
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(folder, "config.yml"));
-        assertEquals("punho", config.getString("Morte item vazio"));
-        assertEquals("&cUse", config.getString("Mensagem uso"));
-        assertEquals("&cVoltamos", config.getString("Whitelist kick mensagem"));
-        assertTrue(config.getBoolean("Whitelist ativar"));
-        assertEquals(List.of("none"), config.getStringList("Home blacklist world"));
+        assertEquals("punho", config.getString("morte-item-vazio"));
+        assertEquals("&cUse", config.getString("mensagem-uso"));
+        assertEquals("&cVoltamos", config.getString("whitelist-mensagem"));
+        assertTrue(config.getBoolean("whitelist-ativado"));
+        assertEquals(List.of("none"), config.getStringList("home-mundos-proibidos"));
         assertEquals(Set.of(Material.STONE), this.plugin.settings().server().hatBlocked());
         assertTrue(new File(folder, "config-antigo.yml").exists());
         assertFalse(Files.readString(new File(folder, "comandos/gamemode.yml").toPath()).contains("{prefix}"));
@@ -1391,8 +1735,8 @@ class EssentialsTest {
 
     @Test
     void dyingCostsTheShareOfTheHighestTier() throws Exception {
-        edit("config.yml", "lose-on-death.enabled", true);
-        edit("config.yml", "lose-on-death.max-money", 40);
+        edit("config.yml", "perda-ao-morrer.ativado", true);
+        edit("config.yml", "perda-ao-morrer.maximo", 40);
         assertTrue(this.plugin.reload());
         List<Double> taken = new java.util.ArrayList<>();
         Money money = new Money() {
@@ -1413,7 +1757,7 @@ class EssentialsTest {
         player.setHealth(0);
         PlayerMock vip = this.server.addPlayer();
         vip.addAttachment(this.plugin, "essentials.deathlose.vip", true);
-        edit("config.yml", "lose-on-death.max-money", 0);
+        edit("config.yml", "perda-ao-morrer.maximo", 0);
         assertTrue(this.plugin.reload());
         vip.setHealth(0);
 
@@ -1425,6 +1769,9 @@ class EssentialsTest {
     void anEarlierInstallGetsAliasesAndTheNewPermissionNamesOnce() throws Exception {
         File folder = this.plugin.getDataFolder();
         File config = new File(folder, "config.yml");
+        for (String path : List.of("config.yml", "comandos/fly.yml", "comandos/luz.yml")) {
+            legacy(path);
+        }
         Files.writeString(config.toPath(), Files.readString(config.toPath())
                 .replace("config-version: 1", "").replace("essentials.deathlose.vip", "yessentials.deathlose.vip"));
         edit("comandos/fly.yml", "aliases", List.of());
@@ -1433,12 +1780,12 @@ class EssentialsTest {
         assertTrue(this.plugin.reload());
 
         assertEquals(List.of("voar"), YamlConfiguration
-                .loadConfiguration(new File(folder, "comandos/fly.yml")).getStringList("aliases"));
+                .loadConfiguration(new File(folder, "comandos/fly.yml")).getStringList("outros-nomes"));
         assertEquals(List.of("lamp"), YamlConfiguration
-                .loadConfiguration(new File(folder, "comandos/luz.yml")).getStringList("aliases"));
+                .loadConfiguration(new File(folder, "comandos/luz.yml")).getStringList("outros-nomes"));
         String saved = Files.readString(config.toPath());
         assertFalse(saved.contains("yessentials."));
-        assertTrue(saved.contains("config-version: 1"));
+        assertTrue(saved.contains("versao-config: 2"));
     }
 
     @Test
@@ -1451,10 +1798,10 @@ class EssentialsTest {
 
         assertTrue(this.plugin.reload());
 
-        assertEquals("# meu kit\nName: pedra\nItems: []\nCriado: 1234\n", Files.readString(kit.toPath()));
+        assertEquals("# meu kit\nName: pedra\nItems: []\ncriado: 1234\n", Files.readString(kit.toPath()));
         assertFalse(old.exists());
         assertTrue(this.plugin.reload());
-        assertEquals("# meu kit\nName: pedra\nItems: []\nCriado: 1234\n", Files.readString(kit.toPath()));
+        assertEquals("# meu kit\nName: pedra\nItems: []\ncriado: 1234\n", Files.readString(kit.toPath()));
     }
 
     @Test
@@ -1463,11 +1810,11 @@ class EssentialsTest {
         File old = new File(folder, "spawn-local.yml");
         Files.writeString(old.toPath(), "mundo: minecraft:world\nx: 5.0\ny: 70.0\nz: 6.0\nyaw: 0.0\npitch: 0.0\n");
 
-        var spawn = new essentials.spawn.SpawnService(this.plugin);
+        var spawn = new essentials.place.PlaceService(this.plugin);
         spawn.load();
 
         assertFalse(old.exists());
-        assertEquals(5.0, YamlConfiguration.loadConfiguration(new File(folder, "locations.yml")).getDouble("spawn.x"));
+        assertEquals(5.0, YamlConfiguration.loadConfiguration(new File(folder, "dados/locations.yml")).getDouble("spawn.x"));
     }
 
     @Test
@@ -1510,21 +1857,21 @@ class EssentialsTest {
 
         String saved = Files.readString(config.toPath());
         assertTrue(saved.contains("# Espera, em segundos, para jogar outra ender pearl."));
-        assertTrue(saved.contains("config-version: 1"));
+        assertTrue(saved.contains("versao-config: 2"));
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(config);
-        assertEquals(9, yaml.getInt("Enderpearl cooldown"));
-        assertEquals(List.of(), yaml.getStringList("Craft bloqueados"));
-        assertEquals(List.of(), yaml.getStringList("Boas vindas comandos"));
-        assertEquals(42, yaml.getInt("Vagas limite"));
-        assertEquals("&cAssim", yaml.getString("Mensagem uso"));
+        assertEquals(9, yaml.getInt("enderpearl-espera"));
+        assertEquals(List.of(), yaml.getStringList("craft-itens-bloqueados"));
+        assertEquals(List.of(), yaml.getStringList("boas-vindas-comandos"));
+        assertEquals(42, yaml.getInt("vagas-limite"));
+        assertEquals("&cAssim", yaml.getString("mensagem-uso"));
         assertFalse(yaml.contains("Vagas"));
-        assertEquals(Set.of("member", "vip", "mvp"),
-                yaml.getConfigurationSection("lose-on-death.percents").getKeys(false));
+        assertEquals(Set.of("membro", "vip", "mvp"),
+                yaml.getConfigurationSection("perda-ao-morrer.porcentagens").getKeys(false));
         // Nothing made Bukkit write the file again, which would lose the layout.
         assertTrue(saved.contains("    # Jogadores comuns."));
-        assertTrue(saved.contains("Delay commands:\n  - '/pl::5'"));
+        assertTrue(saved.contains("espera-comandos:\n  - \"/pl::5\""));
         // The stale state of whitelist.yml belongs to the older layout only.
-        assertFalse(yaml.getBoolean("Whitelist ativar"));
+        assertFalse(yaml.getBoolean("whitelist-ativado"));
     }
 
     // Above level 10 the lines need the enchantment's description, which MockBukkit does not have.
@@ -1543,28 +1890,28 @@ class EssentialsTest {
     @Test
     void anOptionMissingFromTheConfigIsAddedInItsPlace() throws Exception {
         File config = new File(this.plugin.getDataFolder(), "config.yml");
-        edit("config.yml", "Enderpearl cooldown", 9);
-        edit("config.yml", "Encantamento nivel", null);
+        edit("config.yml", "enderpearl-espera", 9);
+        edit("config.yml", "encantamento-nivel", null);
 
         assertTrue(this.plugin.reload());
 
         String saved = Files.readString(config.toPath());
-        assertTrue(saved.contains("#   desligado = não mexe no item\nEncantamento nivel: romano\n"));
-        assertEquals(9, YamlConfiguration.loadConfiguration(config).getInt("Enderpearl cooldown"));
+        assertTrue(saved.contains("#   desligado = não mexe no item\nencantamento-nivel: \"romano\"\n"));
+        assertEquals(9, YamlConfiguration.loadConfiguration(config).getInt("enderpearl-espera"));
     }
 
     @Test
     void aWorldWithoutItsOwnScoreboardTakesTheDefaultOne() throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString(String.join("\n",
-                "Padrao:",
-                "  Titulo: 'Geral'",
-                "  Linhas: ['a', 'b']",
-                "Mundos:",
+                "padrao:",
+                "  titulo: 'Geral'",
+                "  linhas: ['a', 'b']",
+                "mundos:",
                 "  Minas:",
-                "    Titulo: 'Das minas'",
+                "    titulo: 'Das minas'",
                 "  Vazio:",
-                "    Linhas: []",
+                "    linhas: []",
                 ""));
         ScoreboardSettings settings = ScoreboardSettings.from(yaml, this.plugin.getSLF4JLogger());
 
@@ -1576,10 +1923,10 @@ class EssentialsTest {
 
     @Test
     void theTabListShowsTheHeaderAndSortsPlayersByGroup() throws Exception {
-        edit("tab.yml", "Ativar", true);
-        edit("tab.yml", "Grupos", null);
-        edit("tab.yml", "Grupos.vip.tabprefix", "&6[VIP] &f");
-        edit("tab.yml", "Grupos._DEFAULT_.tabprefix", "&7[Membro] &f");
+        edit("sistemas/tab.yml", "ativado", true);
+        edit("sistemas/tab.yml", "grupos", null);
+        edit("sistemas/tab.yml", "grupos.vip.tab-prefixo", "&6[VIP] &f");
+        edit("sistemas/tab.yml", "grupos._DEFAULT_.tab-prefixo", "&7[Membro] &f");
         assertTrue(this.plugin.reload());
         PlayerMock vip = this.server.addPlayer("Zeca");
         vip.addAttachment(this.plugin, "group.vip", true);
@@ -1595,14 +1942,14 @@ class EssentialsTest {
 
     @Test
     void turningTheBoardsOffGivesTheMainScoreboardBack() throws Exception {
-        edit("tab.yml", "Ativar", true);
+        edit("sistemas/tab.yml", "ativado", true);
         assertTrue(this.plugin.reload());
         PlayerMock player = this.server.addPlayer();
         this.server.getScheduler().performTicks(25);
         assertTrue(player.getScoreboard() != this.server.getScoreboardManager().getMainScoreboard());
 
-        edit("tab.yml", "Ativar", false);
-        edit("scoreboard.yml", "Ativar", false);
+        edit("sistemas/tab.yml", "ativado", false);
+        edit("sistemas/scoreboard.yml", "ativado", false);
         assertTrue(this.plugin.reload());
 
         assertEquals(this.server.getScoreboardManager().getMainScoreboard(), player.getScoreboard());
@@ -1612,7 +1959,9 @@ class EssentialsTest {
     void theSpawnerOptionMovesFromTheConfigToTheSpawnerFile() throws Exception {
         File folder = this.plugin.getDataFolder();
         File config = new File(folder, "config.yml");
-        File spawner = new File(folder, "spawner.yml");
+        File spawner = new File(folder, "sistemas/spawner.yml");
+        legacy("config.yml");
+        legacy("sistemas/spawner.yml");
         String text = Files.readString(config.toPath()).replace("\r\n", "\n");
         Files.writeString(config.toPath(), text.replace("Delay commands:",
                 "# Porcentagem antiga.\n# Segunda linha.\nSpawner silktouch: true\n\nDelay commands:"));
@@ -1625,8 +1974,8 @@ class EssentialsTest {
         assertFalse(Files.readString(config.toPath()).contains("Spawner silktouch"));
         assertFalse(Files.readString(config.toPath()).contains("Porcentagem antiga"));
         String moved = Files.readString(spawner.toPath());
-        assertTrue(moved.contains("Chances:\n  # false = o spawner sempre cai no chão."));
-        assertTrue(YamlConfiguration.loadConfiguration(spawner).getBoolean("Chances.Ativar"));
+        assertTrue(moved.contains("chances:\n  # false = o spawner sempre cai no chão."));
+        assertTrue(YamlConfiguration.loadConfiguration(spawner).getBoolean("chances.ativado"));
         assertTrue(mobSpawner().settings().chanceOnBreak());
         assertEquals(4, mobSpawner().settings().chances().size());
     }

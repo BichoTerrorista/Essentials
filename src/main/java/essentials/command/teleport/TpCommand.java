@@ -8,11 +8,11 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -29,7 +29,7 @@ public final class TpCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Teleport to a player";
+        return Language.of("Vai até um jogador", "Teleport to a player");
     }
 
     @Override
@@ -45,11 +45,11 @@ public final class TpCommand extends FeatureCommand {
         // Coordinates are added first: Brigadier keeps the first branch when two read the whole input,
         // and "100 64 100" also reads as player names.
         root.then(coordinatesThen(this::toPosition));
-        root.then(Commands.argument("player", StringArgumentType.word())
+        root.then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(this::toPlayer)
                 .then(coordinatesThen(this::moveOtherTo))
-                .then(Commands.argument("destination", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("destination"), StringArgumentType.word())
                         .suggests((context, builder) -> suggestPlayers(context, builder))
                         .executes(this::moveOther)));
     }
@@ -57,9 +57,9 @@ public final class TpCommand extends FeatureCommand {
     /** The {@code <x> <y> <z>} arguments, ending in the given action. */
     private static RequiredArgumentBuilder<CommandSourceStack, Double> coordinatesThen(
             Command<CommandSourceStack> action) {
-        return Commands.argument("x", DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
-                .then(Commands.argument("y", DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
-                        .then(Commands.argument("z", DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
+        return Commands.argument(Language.argument("x"), DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
+                .then(Commands.argument(Language.argument("y"), DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
+                        .then(Commands.argument(Language.argument("z"), DoubleArgumentType.doubleArg(-LIMIT, LIMIT))
                                 .executes(action)));
     }
 
@@ -68,7 +68,7 @@ public final class TpCommand extends FeatureCommand {
         if (player == null) {
             return 0;
         }
-        Player target = online(context, "player");
+        Player target = online(context, Language.argument("player"));
         if (target == null) {
             return 0;
         }
@@ -88,8 +88,8 @@ public final class TpCommand extends FeatureCommand {
         if (!mayMoveOthers(sender)) {
             return 0;
         }
-        Player moved = online(context, "player");
-        Player destination = moved == null ? null : online(context, "destination");
+        Player moved = online(context, Language.argument("player"));
+        Player destination = moved == null ? null : online(context, Language.argument("destination"));
         if (destination == null) {
             return 0;
         }
@@ -121,7 +121,7 @@ public final class TpCommand extends FeatureCommand {
         if (!mayMoveOthers(sender)) {
             return 0;
         }
-        Player moved = online(context, "player");
+        Player moved = online(context, Language.argument("player"));
         if (moved == null) {
             return 0;
         }
@@ -146,9 +146,9 @@ public final class TpCommand extends FeatureCommand {
     private static Location position(CommandContext<CommandSourceStack> context, Player moved) {
         Location current = moved.getLocation();
         return new Location(current.getWorld(),
-                centered(DoubleArgumentType.getDouble(context, "x")),
-                DoubleArgumentType.getDouble(context, "y"),
-                centered(DoubleArgumentType.getDouble(context, "z")),
+                centered(DoubleArgumentType.getDouble(context, Language.argument("x"))),
+                DoubleArgumentType.getDouble(context, Language.argument("y")),
+                centered(DoubleArgumentType.getDouble(context, Language.argument("z"))),
                 current.getYaw(), current.getPitch());
     }
 

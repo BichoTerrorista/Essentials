@@ -12,7 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 
-/** Explosions break no blocks in the worlds of "WorldExplode blacklist". */
+/** Explosions break no blocks in the worlds of "explosao-mundos-protegidos". */
 public final class ExplosionListener implements Listener {
 
     private final Supplier<GeneralSettings> settings;

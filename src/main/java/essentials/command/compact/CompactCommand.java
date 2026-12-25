@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
 import essentials.config.GeneralSettings;
+import essentials.config.Language;
 import essentials.config.RuleSettings;
 import essentials.inventory.Inventories;
 import essentials.message.MessageStyle;
@@ -41,7 +42,7 @@ public final class CompactCommand extends FeatureCommand {
 
     @Override
     protected Runnable prepareExtra(YamlConfiguration yaml, MessageStyle style) {
-        List<Recipe> loaded = parse(yaml.getStringList("Opcoes.compactar"), this.plugin.getSLF4JLogger());
+        List<Recipe> loaded = parse(yaml.getStringList("opcoes.compactar"), this.plugin.getSLF4JLogger());
         return () -> this.recipes = loaded;
     }
 
@@ -61,7 +62,8 @@ public final class CompactCommand extends FeatureCommand {
                 }
             }
             if (recipe == null) {
-                logger.warn("comandos/compactar.yml: ignoring '{}', expected 'ITEM:amount->RESULT:amount'.", entry);
+                logger.warn(Language.of("comandos/compactar.yml: '{}' ignorado, o formato é 'ITEM:quantidade->RESULTADO:quantidade'.",
+                    "commands/compact.yml: ignoring '{}', expected 'ITEM:amount->RESULT:amount'."), entry);
             } else {
                 found.add(recipe);
             }
@@ -71,7 +73,7 @@ public final class CompactCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Compact your items into blocks";
+        return Language.of("Compacta os seus itens em blocos", "Compact your items into blocks");
     }
 
     @Override

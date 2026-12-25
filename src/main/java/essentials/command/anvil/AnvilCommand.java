@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
 import essentials.compat.Compat;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -17,7 +18,7 @@ public final class AnvilCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Open a portable anvil";
+        return Language.of("Abre uma bigorna portátil", "Open a portable anvil");
     }
 
     @Override

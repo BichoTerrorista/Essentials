@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,7 +22,7 @@ public final class PingCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Show the ping of a player";
+        return Language.of("Mostra o ping de um jogador", "Show the ping of a player");
     }
 
     @Override
@@ -40,7 +41,7 @@ public final class PingCommand extends FeatureCommand {
             config.messages().send(player, "proprio",
                     Placeholder.unparsed("ping", Integer.toString(player.getPing())));
             return Command.SINGLE_SUCCESS;
-        }).then(Commands.argument("player", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(context -> {
                     CommandSender sender = context.getSource().getSender();
@@ -49,7 +50,7 @@ public final class PingCommand extends FeatureCommand {
                         config.messages().send(sender, "sem-permissao");
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "player");
+                    String name = StringArgumentType.getString(context, Language.argument("player"));
                     Player target = visiblePlayer(sender, name);
                     if (target == null) {
                         config.messages().send(sender, "jogador-offline", Placeholder.unparsed("player", name));

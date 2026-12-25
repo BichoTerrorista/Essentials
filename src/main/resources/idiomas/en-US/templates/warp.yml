@@ -1,0 +1,48 @@
+# ==========================================================
+#                           WARP
+# ==========================================================
+# The name of the warp is the name of this file.
+# Using /setwarp again with the same name only changes the "location"; the rest stays as it is here.
+#
+# Colors: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# placeholders: {warp}, {player} and the %placeholders% of PlaceholderAPI.
+# Apply the changes with /essentials reload
+
+# Name of the warp, only to identify the file.
+name: ""
+
+# Permission to use the warp. "" = everyone.
+permission: ""
+
+# ==========================================================
+#                    MESSAGES ON ARRIVAL
+# ==========================================================
+
+# Chat message. "" does not show it.
+chat: ""
+
+# Title in the middle of the screen. "" does not show it.
+title: ""
+
+# Text above the hotbar. "" does not show it.
+actionbar: ""
+
+# ==========================================================
+#                         TELEPORT
+# ==========================================================
+
+# Where the warp leads to: world;x;y;z;yaw;pitch
+location: ""
+
+# Seconds to wait before teleporting. 0 = right away.
+delay: 0
+
+# ==========================================================
+#                          EFFECTS
+# ==========================================================
+
+# Sound on arrival, e.g. ENTITY_ENDERMAN_TELEPORT. "NONE" = none.
+sound: "NONE"
+
+# Particle on arrival, e.g. PORTAL. "NONE" = none.
+particle: "NONE"

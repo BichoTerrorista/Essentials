@@ -1,0 +1,20 @@
+# /fly - turns flight on and off.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "fly"
+aliases: ["flight"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.fly"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  enabled: "&aFlight turned on."
+  disabled: "&cFlight turned off."
+  mode-already-flies: "&eIn creative and spectator, flight already belongs to the game."
+  forbidden: "&cYou cannot fly here."

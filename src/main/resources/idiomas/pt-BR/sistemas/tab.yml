@@ -1,0 +1,114 @@
+# ==========================================================
+#                 LISTA DE JOGADORES (TAB)
+# ==========================================================
+# Cabeçalho, rodapé e grupos (prefixo e ordem) da lista de jogadores.
+# O scoreboard lateral, por mundo, fica no scoreboard.yml.
+#
+# Cores: &0..&f  &l &o &n &m &k   |   hexadecimal: &#RRGGBB
+# Degradê: <#FFA600>texto</#DBDBDB> (do primeiro hexadecimal ao segundo, como no plugin TAB)
+#          ou <gradient:#FFA600:#DBDBDB>texto</gradient>
+# Placeholders: {jogador}, {online}, {ping} e {mundo}.
+# Com o PlaceholderAPI instalado, qualquer %placeholder% dele também funciona.
+# Aplique as alterações com /essentials reload
+
+# Liga o cabeçalho, o rodapé e os prefixos de grupo na lista de jogadores.
+ativado: true
+
+# De quantos em quantos ticks (20 = 1 segundo) a lista é atualizada.
+atualizar-ticks: 20
+
+# Linhas acima da lista de jogadores.
+cabecalho:
+  - ""
+  - "&f&l✦  &6&lMEU SERVIDOR  &f&l✦"
+  - ""
+  - "&fSeja muito bem vindo!"
+  - "&6&l&m------------------------"
+
+# Linhas abaixo da lista de jogadores.
+rodape:
+  - "&6&l&m------------------------"
+  - ""
+  - "&fJogadores online: &a{online}   &fPing: &a{ping}ms"
+  - ""
+
+# Mostra o prefixo e o sufixo do grupo (seção grupos) junto do nome, na lista e acima da cabeça.
+nomes-ativado: true
+
+# Ordena a lista de jogadores pela ordem da seção grupos (o primeiro grupo aparece no topo).
+ordenar-por-grupo: true
+
+# Grupos mostrados na lista de jogadores (tab) e acima da cabeça (tag).
+# O jogador usa o grupo principal dele no LuckPerms (ou no Vault), com o mesmo nome (maiúsculas não importam).
+# Se o nome não estiver na lista, ou sem plugin de permissões, vale o _DEFAULT_.
+# (Sem LuckPerms nem Vault, vale a permissão group.<nome>, na ordem da lista.)
+# A ordem da lista também define a ordem dos jogadores na lista.
+# tab-prefixo / tab-sufixo: texto antes / depois do nome na lista de jogadores.
+# tag-prefixo / tag-sufixo: texto antes / depois do nome acima da cabeça.
+# A cor do nome é a última cor do prefixo (por exemplo, terminar em &f deixa o nome branco).
+grupos:
+  Diretor:
+    tab-prefixo: "&#a7a5fd&l&o[&#9d9bfd&l&oD&#9391fe&l&oI&#8887fe&l&oR&#7e7dfe&l&oE&#7473fe&l&oT&#6a69ff&l&oO&#5f5fff&l&oR&#5555ff&l&o] &f"
+    tag-prefixo: "&#a7a5fd&l&o[&#9d9bfd&l&oD&#9391fe&l&oI&#8887fe&l&oR&#7e7dfe&l&oE&#7473fe&l&oT&#6a69ff&l&oO&#5f5fff&l&oR&#5555ff&l&o] &9"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  Dev:
+    tab-prefixo: "&7[&b&lDEV&7] &f"
+    tag-prefixo: "&7[&b&lDEV&7] &f"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  Coordenador:
+    tab-prefixo: "&#a1fcfc&l&o[&#89f3f3&l&oC&#70ebeb&l&oO&#58e2e2&l&oO&#3fd9d9&l&oR&#27d1d1&l&oD&#0ec8c8&l&o] &f"
+    tag-prefixo: "&#a1fcfc&l&o[&#89f3f3&l&oC&#70ebeb&l&oO&#58e2e2&l&oO&#3fd9d9&l&oR&#27d1d1&l&oD&#0ec8c8&l&o] &b"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  Admin:
+    tab-prefixo: "&#ff5c5c&l[&#f14d4d&lA&#e33d3d&lD&#d52e2e&lM&#c61f1f&lI&#b80f0f&lN&#aa0000&l] &f"
+    tag-prefixo: "&#ff5c5c&l[&#f14d4d&lA&#e33d3d&lD&#d52e2e&lM&#c61f1f&lI&#b80f0f&lN&#aa0000&l] &4"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  Moderador:
+    tab-prefixo: "&#8df78e&l[&#7fef80&lM&#71e872&lO&#63e063&lD&#55d855&lE&#47d147&lR&#38c939&lA&#2ac12b&lD&#1cb91c&lO&#0eb20e&lR&#00aa00&l] &f"
+    tag-prefixo: "&#8df78e&l[&#7fef80&lM&#71e872&lO&#63e063&lD&#55d855&lE&#47d147&lR&#38c939&lA&#2ac12b&lD&#1cb91c&lO&#0eb20e&lR&#00aa00&l] &2"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  Suporte:
+    tab-prefixo: "&#f0f1b6&l[&#f2f3ab&lA&#f3f4a0&lJ&#f5f696&lU&#f7f78b&lD&#f8f980&lA&#fafa75&lN&#fcfc6b&lT&#fdfd60&lE&#ffff55&l] &f"
+    tag-prefixo: "&#f0f1b6&l[&#f2f3ab&lA&#f3f4a0&lJ&#f5f696&lU&#f7f78b&lD&#f8f980&lA&#fafa75&lN&#fcfc6b&lT&#fdfd60&lE&#ffff55&l] &e"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  youtuber:
+    tab-prefixo: "&c&l[MÍDIA] &r"
+    tag-prefixo: "&c&l[MÍDIA] &r"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  ultra:
+    tab-prefixo: "&#570557&l[&#650465&lU&#730373&lL&#810381&lT&#8e028e&lR&#9c019c&lA&#aa00aa&l] &f"
+    tag-prefixo: "&#570557&l[&#650465&lU&#730373&lL&#810381&lT&#8e028e&lR&#9c019c&lA&#aa00aa&l] &5"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  master:
+    tab-prefixo: "&#009194&l[&#0ca1a3&lM&#18b0b3&lA&#24c0c2&lS&#31d0d1&lT&#3de0e0&lE&#49eff0&lR&#55ffff&l] &f"
+    tag-prefixo: "&#009194&l[&#0ca1a3&lM&#18b0b3&lA&#24c0c2&lS&#31d0d1&lT&#3de0e0&lE&#49eff0&lR&#55ffff&l] &b"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  pro:
+    tab-prefixo: "&#008502&l[&#15a417&lP&#2bc22c&lR&#40e140&lO&#55ff55&l] &f"
+    tag-prefixo: "&#008502&l[&#15a417&lP&#2bc22c&lR&#40e140&lO&#55ff55&l] &a"
+    tab-sufixo: ""
+    tag-sufixo: ""
+
+  _DEFAULT_:
+    tab-prefixo: "&7[Membro] &f"
+    tag-prefixo: "&7[Membro] &f"
+    tab-sufixo: ""
+    tag-sufixo: ""

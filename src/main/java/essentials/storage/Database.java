@@ -3,6 +3,8 @@ package essentials.storage;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import essentials.config.DatabaseSettings;
+import essentials.config.FileLayout;
+import essentials.config.Language;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,9 +25,6 @@ import org.bukkit.plugin.java.JavaPlugin;
  * written even when the server is killed; MySQL uses the configured pool size.
  */
 public final class Database {
-
-    /** The file of the SQLite database, inside the data folder. */
-    public static final String FILE = "database.db";
 
     @FunctionalInterface
     public interface Work<T> {
@@ -60,23 +59,27 @@ public final class Database {
             config.setMaxLifetime(1_800_000L);
         } else {
             size = 1;
-            File dir = plugin.getDataFolder();
+            File file = new File(plugin.getDataFolder(), Language.file(FileLayout.DATABASE));
+            File dir = file.getParentFile();
             if (!dir.isDirectory() && !dir.mkdirs()) {
-                throw new SQLException("Could not create " + dir);
+                throw new SQLException(Language.of("Não foi possível criar ",
+                    "Could not create ") + dir);
             }
-            File file = new File(dir, FILE);
             // The name the database had before.
-            File old = new File(dir, "homes.db");
+            File old = new File(plugin.getDataFolder(), "homes.db");
             if (old.exists() && !file.exists()) {
                 try {
                     Files.move(old.toPath(), file.toPath());
                 } catch (IOException exception) {
-                    throw new SQLException("Could not rename " + old + ": " + exception.getMessage(), exception);
+                    throw new SQLException(Language.of("Não foi possível renomear ",
+                    "Could not rename ") + old + ": " + exception.getMessage(), exception);
                 }
             }
             config.setJdbcUrl("jdbc:sqlite:" + file.getAbsolutePath());
             config.addDataSourceProperty("journal_mode", "WAL");
-            config.addDataSourceProperty("synchronous", "NORMAL");
+            // Each change is on the disk before the next one: a power cut does not undo what was saved.
+            // Only the database thread waits for it.
+            config.addDataSourceProperty("synchronous", "FULL");
             config.addDataSourceProperty("busy_timeout", "5000");
         }
         config.setMaximumPoolSize(size);
@@ -86,8 +89,7 @@ public final class Database {
         try {
             pool = new HikariDataSource(config);
         } catch (RuntimeException exception) {
-            throw new SQLException("Could not connect to the " + (s.mysql() ? "MySQL" : "SQLite")
-                    + " database: " + exception.getMessage(), exception);
+            throw new SQLException(Language.of("sem conexão com o ", "no connection to ") + (s.mysql() ? "MySQL" : "SQLite") + ": " + exception.getMessage(), exception);
         }
         ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
             Thread thread = new Thread(runnable, "Essentials-DB");

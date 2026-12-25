@@ -53,9 +53,24 @@ public final class LegacyFormat {
             Map.entry('r', "reset"));
 
     private static final Pattern CODE = Pattern.compile("&(#[0-9a-fA-F]{6}|[0-9a-fA-Fk-oK-OrR])");
+    /** Gradient as in the TAB plugin: {@code <#FFA600>text</#DBDBDB>} fades from the first color to the second. */
+    private static final Pattern GRADIENT = Pattern.compile("<#([0-9a-fA-F]{6})>(.*?)</#([0-9a-fA-F]{6})>");
+    /** Colors already in the format of the game, as most placeholders of other plugins answer. */
+    private static final Pattern SECTION_HEX = Pattern.compile("§[xX]((?:§[0-9a-fA-F]){6})");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-zA-Z0-9_.-]+)}");
 
     private LegacyFormat() {
+    }
+
+    /** Rewrites the gradients of the TAB plugin as the ones of MiniMessage. */
+    public static String gradients(String line) {
+        return GRADIENT.matcher(line).replaceAll("<gradient:#$1:#$3>$2</gradient>");
+    }
+
+    /** Rewrites section signs, which MiniMessage refuses, as the {@code &} codes of the files. */
+    public static String ampersands(String line) {
+        return line.indexOf('§') < 0 ? line : SECTION_HEX.matcher(line)
+                .replaceAll(match -> "&#" + match.group(1).replace("§", "")).replace('§', '&');
     }
 
     /** @return the line rewritten in MiniMessage syntax; {@code null} passes through. */

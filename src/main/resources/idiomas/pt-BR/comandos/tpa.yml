@@ -1,0 +1,72 @@
+# /tpa, /tpaccept, /tpdeny e /tptoggle.
+# Mensagem "" = não envia. Permissão "" = todos podem usar.
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+tpa:
+  comando: "tpa"
+  outros-nomes: ["pedirtp"]
+  ativado: true
+  # /tpa enviar <jogador> faz o mesmo que /tpa <jogador>. "" desativa essa forma.
+  subcomando-enviar: "enviar"
+  # Tempo para responder, em segundos (de 5 a 3600).
+  expira-segundos: 60
+  permissoes:
+    usar: ""
+  mensagens:
+    uso: "&cUse: /{comando} <jogador>"
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    jogador-offline: "&cO jogador {jogador} não está online."
+    voce-mesmo: "&cVocê não pode enviar solicitação de teleporte a si mesmo."
+    nao-recebe: "&cO jogador &f{jogador} &cnão está recebendo solicitações de teleporte."
+    ja-enviado: "&cVocê já enviou uma solicitação para &f{jogador}&c."
+    enviado: "&aSolicitação de teleporte enviada para &f{jogador}&a."
+    expirou: "&cSua solicitação de teleporte para &f{jogador} &cexpirou."
+    # O que aparece para quem recebe. {aceitar} e {negar} são os botões abaixo.
+    pedido: "&7{jogador} &eestá pedindo para teletransportar até você.\n&eClique {aceitar} &epara aceitar e {negar} &epara negar."
+    botao-aceitar: "&a&lAQUI"
+    botao-aceitar-dica: "&aClique para aceitar"
+    botao-negar: "&c&lAQUI"
+    botao-negar-dica: "&cClique para negar"
+
+tpaccept:
+  comando: "tpaccept"
+  outros-nomes: ["tpaceitar"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    sem-pedido: "&cVocê não tem solicitação de teleporte pendente."
+    # Para quem aceitou.
+    aceitou: "&aVocê aceitou a solicitação de teleporte do jogador &f{jogador}&a."
+    # Para quem pediu.
+    aceito: "&aO jogador &f{jogador} &aaceitou sua solicitação de teleporte."
+
+tpdeny:
+  comando: "tpdeny"
+  outros-nomes: ["tpnegar"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    sem-pedido: "&cVocê não tem solicitação de teleporte pendente."
+    # Para quem negou.
+    negou: "&aVocê negou a solicitação de teleporte do jogador &f{jogador}&a."
+    # Para quem pediu.
+    negado: "&cO jogador &f{jogador} &cnegou sua solicitação de teleporte."
+
+tptoggle:
+  comando: "tptoggle"
+  outros-nomes: ["tpbloquear"]
+  ativado: true
+  permissoes:
+    usar: ""
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    apenas-jogadores: "&cApenas jogadores podem usar este comando."
+    desativado: "&cVocê não vai mais receber solicitações de teleporte."
+    ativado: "&aVocê voltou a receber solicitações de teleporte."

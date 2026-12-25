@@ -1,0 +1,35 @@
+# /invsee <player> - opens the inventory of an online player.
+# Bottom row: the first 4 slots are the armor of the player (helmet, chestplate, leggings, boots);
+# then come the head with the information and 4 iron armor pieces that only show the order.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "invsee"
+aliases: ["openinv"]
+
+permissions:
+  # See the inventory.
+  use: "essentials.invsee"
+  # Move the items (without it, only looks).
+  others: "essentials.invsee.editar"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <player>"
+  player-offline: "&cThe player {player} is not online."
+  yourself: "&cYou cannot open your own inventory."
+  too-far: "&cThat player is too far away to open the inventory."
+  title: "Inventory: {player}"
+  info-title: "&6Information"
+  info-player: "&7Player: &f{player}"
+  info-status: "&7Status: &aOnline"
+  info-edit: "&aYou can edit this inventory"
+  info-edit-hint: "&7Click the items to move them"
+  info-view-only: "&cYou can only look at this inventory"
+  helmet: "&7Helmet"
+  chestplate: "&7Chestplate"
+  leggings: "&7Leggings"
+  boots: "&7Boots"

@@ -1,0 +1,22 @@
+# /hat - puts the item in your hand on your head.
+# "command" and "aliases" only change after restarting the server.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "hat"
+aliases: ["wear"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.hat"
+
+# The blocked items are in "hat-blocked-items", in config.yml.
+
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  empty-hand: "&cHold an item in your hand."
+  blocked-item: "&cThis item cannot be used as a hat."
+  helmet-stuck: "&cYour helmet is stuck because of a curse."
+  equipped: "&aItem placed on your head."

@@ -1,0 +1,72 @@
+# /tpa, /tpaccept, /tpdeny and /tptoggle.
+# Message "" = not sent. Permission "" = everyone can use it.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+tpa:
+  command: "tpa"
+  aliases: ["tpask"]
+  enabled: true
+  # /tpa send <player> does the same as /tpa <player>. "" turns this form off.
+  subcommand-send: "send"
+  # Time to answer, in seconds (from 5 to 3600).
+  expires-seconds: 60
+  permissions:
+    use: ""
+  messages:
+    usage: "&cUse: /{command} <player>"
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    player-offline: "&cThe player {player} is not online."
+    yourself: "&cYou cannot send a teleport request to yourself."
+    not-receiving: "&cThe player &f{player} &cis not receiving teleport requests."
+    already-sent: "&cYou already sent a request to &f{player}&c."
+    sent: "&aTeleport request sent to &f{player}&a."
+    expired: "&cYour teleport request to &f{player} &cexpired."
+    # What the receiver sees. {accept} and {deny} are the buttons below.
+    request: "&7{player} &eis asking to teleport to you.\n&eClick {accept} &eto accept and {deny} &eto deny."
+    accept-button: "&a&lHERE"
+    accept-button-hint: "&aClick to accept"
+    deny-button: "&c&lHERE"
+    deny-button-hint: "&cClick to deny"
+
+tpaccept:
+  command: "tpaccept"
+  aliases: ["tpyes"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    no-request: "&cYou have no pending teleport request."
+    # For whoever accepted.
+    accepted: "&aYou accepted the teleport request of the player &f{player}&a."
+    # For whoever asked.
+    was-accepted: "&aThe player &f{player} &aaccepted your teleport request."
+
+tpdeny:
+  command: "tpdeny"
+  aliases: ["tpno"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    no-request: "&cYou have no pending teleport request."
+    # For whoever denied.
+    denied: "&aYou denied the teleport request of the player &f{player}&a."
+    # For whoever asked.
+    was-denied: "&cThe player &f{player} &cdenied your teleport request."
+
+tptoggle:
+  command: "tptoggle"
+  aliases: ["tpblock"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    disabled: "&cYou will no longer receive teleport requests."
+    enabled: "&aYou are receiving teleport requests again."

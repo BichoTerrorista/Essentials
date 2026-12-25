@@ -1,10 +1,14 @@
 package essentials.kit;
 
+import essentials.config.CommentedFile;
+import essentials.config.Language;
 import essentials.storage.BackgroundWriter;
+import essentials.storage.SafeFiles;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,7 +37,8 @@ public final class KitService {
     /** Kits whose file is still being deleted in the background: their name may already be used again. */
     private final Set<String> deleting = ConcurrentHashMap.newKeySet();
     private final File folder;
-    /** Where earlier versions kept the creation times, now in the "Criado" key of each kit file. */
+    private final CommentedFile model;
+    /** Where earlier versions kept the creation times, now in the "criado" key of each kit file. */
     private final File createdFile;
     private final Map<String, Kit> kits = new ConcurrentHashMap<>();
     private final Map<String, File> files = new ConcurrentHashMap<>();
@@ -46,6 +51,12 @@ public final class KitService {
         this.plugin = plugin;
         this.folder = new File(plugin.getDataFolder(), "kits");
         this.createdFile = new File(plugin.getDataFolder(), "kits-criados.yml");
+        this.model = CommentedFile.kit(plugin);
+    }
+
+    /** Writes the files of earlier versions as the new ones, in the language in use; call once on startup. */
+    public void updateFiles() {
+        this.model.update(this.folder, this.plugin.getSLF4JLogger());
     }
 
     /** Permission written in new kits and used by files that have none; {@code {kit}} is the name. */
@@ -67,7 +78,8 @@ public final class KitService {
             String name = normalize(file.getName().substring(0, file.getName().length() - 4));
             if (!validName(name)) {
                 this.plugin.getSLF4JLogger().warn(
-                        "kits/{} ignored: use only letters, numbers, _ and - in the name.", file.getName());
+                        Language.of("kits/{} ignorado: use só letras, números, _ e - no nome.",
+                    "kits/{} ignored: use only letters, numbers, _ and - in the name."), file.getName());
                 continue;
             }
             try {
@@ -77,7 +89,8 @@ public final class KitService {
                 this.files.put(name, file);
             } catch (IOException | InvalidConfigurationException | RuntimeException exception) {
                 // Left out instead of half loaded, so that saving never drops items from the file.
-                this.plugin.getSLF4JLogger().error("Could not load kits/{}.", file.getName(), exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível carregar kits/{}.",
+                    "Could not load kits/{}."), file.getName(), exception);
             }
         }
         dropCreatedFile(created);
@@ -85,13 +98,11 @@ public final class KitService {
 
     /** Adds the creation time to the end of the file, leaving the rest as the admin wrote it. */
     private void recordCreated(File file, long when) throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(file);
-        if (when == 0 || yaml.contains("Criado")) {
+        if (when == 0 || this.model.read(file).contains("criado")) {
             return;
         }
         String text = Files.readString(file.toPath());
-        Files.writeString(file.toPath(), text + (text.endsWith("\n") ? "" : "\n") + "Criado: " + when + "\n");
+        SafeFiles.write(file.toPath(), text + (text.endsWith("\n") ? "" : "\n") + this.model.option("criado") + ": " + when + "\n");
     }
 
     /** Removed only once every kit it mentions that still has a file was read. */
@@ -99,25 +110,25 @@ public final class KitService {
         boolean pending = created.getKeys(false).stream()
                 .anyMatch(name -> !this.kits.containsKey(name) && new File(this.folder, name + ".yml").exists());
         if (!pending && this.createdFile.exists() && !this.createdFile.delete()) {
-            this.plugin.getSLF4JLogger().warn("Could not delete {}.", this.createdFile);
+            this.plugin.getSLF4JLogger().warn(Language.of("Não foi possível apagar {}.",
+                    "Could not delete {}."), this.createdFile);
         }
     }
 
     private Kit read(File file, String name, long created) throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(file);
-        String delayText = yaml.getString("Delay", "0");
+        YamlConfiguration yaml = this.model.read(file);
+        String delayText = yaml.getString("espera", "0");
         OptionalLong delay = Durations.parse(delayText);
         if (delay.isEmpty()) {
-            throw new InvalidConfigurationException("Invalid Delay: " + delayText);
+            throw new InvalidConfigurationException(this.model.option("espera") + Language.of(" inválida: ", " is not valid: ") + delayText);
         }
         List<ItemStack> items = new ArrayList<>();
-        for (String line : yaml.getStringList("Items")) {
+        for (String line : yaml.getStringList("itens")) {
             items.add(KitItems.decode(line));
         }
-        return new Kit(name, yaml.getString("Display", name),
-                yaml.getString("Permission", defaultPermission(name)).trim(),
-                delay.getAsLong(), yaml.getLong("Criado", created), List.copyOf(items));
+        return new Kit(name, yaml.getString("nome-exibido", name),
+                yaml.getString("permissao", defaultPermission(name)).trim(),
+                delay.getAsLong(), yaml.getLong("criado", created), List.copyOf(items));
     }
 
     private String defaultPermission(String name) {
@@ -163,7 +174,8 @@ public final class KitService {
             try {
                 Files.deleteIfExists(file.toPath());
             } catch (IOException exception) {
-                this.plugin.getSLF4JLogger().error("Could not delete {}.", file, exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível apagar {}.",
+                    "Could not delete {}."), file, exception);
             } finally {
                 this.deleting.remove(key);
             }
@@ -175,27 +187,26 @@ public final class KitService {
     public synchronized void update(Kit kit) {
         this.kits.put(kit.name(), kit);
         File file = this.files.computeIfAbsent(kit.name(), name -> new File(this.folder, name + ".yml"));
-        YamlConfiguration yaml = new YamlConfiguration();
-        // Keeps each item on a single line.
-        yaml.options().width(Integer.MAX_VALUE);
-        yaml.set("Name", kit.name());
-        yaml.set("Display", kit.display());
-        yaml.set("Permission", kit.permission());
-        yaml.set("Delay", kit.delay());
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("nome", kit.name());
+        values.put("nome-exibido", kit.display());
+        values.put("permissao", kit.permission());
+        values.put("espera", kit.delay());
         if (kit.created() > 0) {
-            yaml.set("Criado", kit.created());
+            values.put("criado", kit.created());
         }
-        yaml.set("Items", kit.items().stream().map(KitItems::encode).toList());
-        save(yaml, file);
+        values.put("itens", kit.items().stream().map(KitItems::encode).toList());
+        save(values, file);
     }
 
     /** Written in the background, in order: the server thread does not wait for the disk. */
-    private void save(YamlConfiguration yaml, File file) {
+    private void save(Map<String, Object> values, File file) {
         this.writer.run(() -> {
             try {
-                yaml.save(file);
+                this.model.write(file.toPath(), values);
             } catch (IOException exception) {
-                this.plugin.getSLF4JLogger().error("Could not save {}.", file, exception);
+                this.plugin.getSLF4JLogger().error(Language.of("Não foi possível salvar {}.",
+                    "Could not save {}."), file, exception);
             }
         });
     }

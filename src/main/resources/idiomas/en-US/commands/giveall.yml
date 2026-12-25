@@ -1,0 +1,20 @@
+# /giveall - gives a copy of the item in your hand to every other player.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "giveall"
+aliases: ["givetoall"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.giveall"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  no-item: "&cYou must be holding an item."
+  no-players: "&cThere are no other players online."
+  # Sent to everyone.
+  announcement: "&e{player} gave &f{amount}x {item} &eto every player."

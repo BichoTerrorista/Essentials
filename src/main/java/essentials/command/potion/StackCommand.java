@@ -3,6 +3,7 @@ package essentials.command.potion;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.MessageStyle;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
@@ -28,13 +29,13 @@ public final class StackCommand extends FeatureCommand {
     @Override
     protected Runnable prepareExtra(YamlConfiguration yaml, MessageStyle style) {
         // 99 is the highest stack size the game accepts.
-        int loaded = Math.clamp(yaml.getInt("Stack limite"), 1, 99);
+        int loaded = Math.clamp(yaml.getInt("stack-limite"), 1, 99);
         return () -> this.limit = loaded;
     }
 
     @Override
     protected String description() {
-        return "Stack your potions";
+        return Language.of("Junta as suas poções", "Stack your potions");
     }
 
     @Override

@@ -1,0 +1,72 @@
+# ==========================================================
+#                SCOREBOARD PER WORLD
+# ==========================================================
+# The side scoreboard changes with the world the player is in.
+# Each world can have its own title and its own lines; a world that is not
+# in the worlds section uses the default one.
+#
+# Colors: &0..&f  &l &o &n &m &k   |   hexadecimal: &#RRGGBB
+# Gradient: <#FFA600>text</#DBDBDB> or <gradient:#FFA600:#DBDBDB>text</gradient>
+# Placeholders: {player}, {online}, {ping} and {world}.
+# With PlaceholderAPI installed, any of its %placeholders% also works.
+# Apply the changes with /essentials reload
+
+# Turns the side scoreboard on.
+enabled: true
+
+# How many ticks (20 = 1 second) between updates of the scoreboard.
+update-ticks: 20
+
+# Hides the red numbers at the right of the lines.
+hide-numbers: true
+
+# Scoreboard of the worlds that are not in the worlds section.
+# title: title of the scoreboard.
+# lines: lines from top to bottom (15 at most).
+default:
+  title: "<#FFA600>&lMY SERVER</#DBDBDB>"
+  lines:
+    - ""
+    - "&f► Hi, {player}"
+    - ""
+    - "&fWorld: &e{world}"
+    - "&fOnline: &a{online}"
+    - ""
+    - "   &6&nshop.myserver.com"
+
+# Worlds with their own scoreboard: the name of the world folder (upper or lower case does not matter).
+# In each world, a missing title or lines come from the default one.
+# For a world to use the default one, just delete its section.
+worlds:
+  world:
+    title: "<#55FF55>&lSURVIVAL</#00AA00>"
+    lines:
+      - ""
+      - "&f► {player}"
+      - ""
+      - "&fPing: &a{ping}ms"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nshop.myserver.com"
+
+  world_nether:
+    title: "<#FF5555>&lNETHER</#AA0000>"
+    lines:
+      - ""
+      - "&f► {player}"
+      - ""
+      - "&cWatch out for the mobs!"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nshop.myserver.com"
+
+  world_the_end:
+    title: "<#FF55FF>&lEND</#AA00AA>"
+    lines:
+      - ""
+      - "&f► {player}"
+      - ""
+      - "&dGood luck against the dragon!"
+      - "&fOnline: &a{online}"
+      - ""
+      - "   &6&nshop.myserver.com"

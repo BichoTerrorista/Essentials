@@ -1,0 +1,20 @@
+# /mobspawner <player/all> <tipo> <quantia> - entrega spawners.
+# Item, chances, nomes e texturas ficam em plugins/Essentials/sistemas/spawner.yml.
+# Quebrar com Toque Suave sempre dropa o spawner no chão; a porcentagem (opcional) fica em "Chances" do sistemas/spawner.yml.
+# "ativado: false" desliga o sistema de spawners inteiro (comando, colocar e quebrar).
+# Mensagem "" = não envia. Permissão "" = todos.
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+comando: "mobspawner"
+aliases: ["darspawner"]
+ativado: true
+permissoes:
+  usar: "essentials.mobspawner"
+mensagens:
+  uso: "&cUse: /{comando} <player/all> <tipo> <quantia>"
+  sem-permissao: "&cVocê não tem permissão."
+  jogador-offline: "&cO jogador {player} não está online."
+  tipo-invalido: "&cTipo de spawner desconhecido: {tipo}."
+  entregue: "&bVocê deu &f{quantidade}x Spawners de {tipo} &bpara o jogador &f{player}&b."
+  entregue-todos: "&bVocê deu &f{quantidade}x Spawners de {tipo} &bpara todos os jogadores."
+  # Enviada a quem recebe. "" = não envia.
+  recebido: ""

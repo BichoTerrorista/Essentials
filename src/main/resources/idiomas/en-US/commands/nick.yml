@@ -1,0 +1,30 @@
+# /nick <color> - changes only the color of the player's own name. The name stays the same: any other text is refused.
+# /nick reset (resetar) - back to the normal name.
+#
+# Accepted colors:
+#   &e                              the colors of the game, from &0 to &f
+#   &#FFA600                        hexadecimal
+#   <yellow> or <#FFA600>           MiniMessage
+#   <gradient:#FFA600:#FF5555>      gradient over the whole name
+#   <rainbow>                       rainbow
+# The name itself can also be written, to use more than one color: /nick &eSte&cve
+#
+# The color only shows where you put %essentials_nick% (with PlaceholderAPI): in the chat, in the scoreboard (systems/scoreboard.yml) etc.
+# Whoever chose no color shows with the normal name.
+# Whoever loses the permission goes back to the normal name, and the color returns along with the permission.
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "nick"
+aliases: ["namecolor"]
+enabled: true
+permissions:
+  use: "essentials.nick"
+messages:
+  # placeholders: {command} and {examples} (examples of colors)
+  usage: "&cUse: /{command} <color> or /{command} reset<nl>&7Examples: &f{examples}"
+  invalid-color: "&cOnly the color of the name can change.<nl>&7Examples: &f{examples}"
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  # placeholders: {nick} (the name already colored)
+  changed: "&aYour name now looks like this: &f{nick}"
+  reset: "&aYour name is back to normal."

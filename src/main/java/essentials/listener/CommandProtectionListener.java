@@ -22,9 +22,9 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 
 /**
- * Players may only run the commands listed in config.yml ("Protecao comandos permitidos") or that belong
- * to a plugin listed in "Protecao comandos plugins". Everything else is denied before it reaches any
- * plugin and is hidden from the command list sent to the client. The commands of "Protecao comandos bloqueados"
+ * Players may only run the commands listed in config.yml ("protecao-comandos-permitidos") or that belong
+ * to a plugin listed in "protecao-comandos-plugins". Everything else is denied before it reaches any
+ * plugin and is hidden from the command list sent to the client. The commands of "protecao-comandos-bloqueados"
  * are denied to everyone, even when their plugin is allowed. Players with the admin permission are
  * not affected.
  */

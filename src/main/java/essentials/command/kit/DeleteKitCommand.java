@@ -3,6 +3,7 @@ package essentials.command.kit;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import essentials.config.Language;
 import essentials.kit.KitService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -19,7 +20,7 @@ public final class DeleteKitCommand extends KitAdminCommand {
 
     @Override
     protected String description() {
-        return "Delete a kit";
+        return Language.of("Apaga um kit", "Delete a kit");
     }
 
     @Override
@@ -30,14 +31,14 @@ public final class DeleteKitCommand extends KitAdminCommand {
                 config().messages().send(sender, "uso", Placeholder.unparsed("comando", config().name()));
             }
             return 0;
-        }).then(Commands.argument("kit", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("kit"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(this.kits.names(), builder))
                 .executes(context -> {
                     CommandSender sender = allowedSender(context.getSource());
                     if (sender == null) {
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "kit");
+                    String name = StringArgumentType.getString(context, Language.argument("kit"));
                     if (!this.kits.delete(name)) {
                         config().messages().send(sender, "nao-encontrado", Placeholder.unparsed("nome", name));
                         return 0;

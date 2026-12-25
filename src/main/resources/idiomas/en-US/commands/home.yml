@@ -1,0 +1,131 @@
+# /home, /homes, /sethome, /delhome, /public and /makeprivate. The homes are stored in the database chosen at the start of config.yml (SQLite or MySQL).
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# Home limits. You can add as many as you want, copying a block.
+# The HIGHEST amount among the permissions that the player has is used. Amount -1 = no limit.
+# Attention: OPs have every permission, so they get the highest limit of the list.
+limits:
+  - name: "Default"
+    amount: 1
+    permission: ""
+  - name: "VIP"
+    amount: 3
+    permission: "essentials.homes.vip"
+  - name: "MVP"
+    amount: 5
+    permission: "essentials.homes.mvp"
+
+# Text of {limit} when there is no limit.
+unlimited: "∞"
+
+home:
+  command: "home"
+  aliases: ["house"]
+  enabled: true
+  # /home <player> <home> goes to a public home of another player.
+  # Words of /home public <home> and /home private <home>. "" = without the subcommand.
+  # Changing it requires a server restart.
+  subcommand-public: "public"
+  subcommand-private: "private"
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    teleported: "&aTeleported to the home &f{home}&a."
+    not-found: "&cYou do not have a home called &f{home}&c."
+    world-unavailable: "&cThe world of the home &f{home} &cis not loaded."
+    blocked-world: "&cGoing to a home in this world is not allowed."
+    # When going to the public home of another player. placeholders: {home}, {player}
+    visited: "&aTeleported to the home &f{home} &aof &f{player}&a."
+    # The home does not exist or is private (the answer is the same, to not reveal private homes).
+    public-not-found: "&f{player} &chas no public home called &f{home}&c."
+
+homes:
+  command: "homes"
+  aliases: ["houses"]
+  enabled: true
+  # How many homes are shown on each page of the list.
+  per-page: 20
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    # List shown by /home and /homes; <nl> breaks the line.
+    # placeholders: {player}, {start}, {end}, {amount}, {limit}, {homes}, {page}, {pages}, {previous}, {next}
+    home-list: "&#00fb9aHomes of {player}: ({start}-{end} of {amount})<nl><nl>{homes}<nl><nl>{previous}&#00fb9aPage &f{page}&#00fb9a/&f{pages}{next}"
+    # Each home of the list (clicking goes to it) and what is between one and another. placeholders: {home}
+    list-item: "&f[{home}]"
+    separator: " &7· "
+    # Shown when hovering the mouse over the home. "" = nothing. placeholders: {home}, {visibility}
+    information: "&#00fb9a{home}<nl>{visibility}"
+    # Texts of {visibility}.
+    visibility-private: "&6Ø Private"
+    visibility-public: "&a✔ Public"
+    # Buttons to change the page; only shown when there is another page.
+    previous: "&e[«] "
+    next: " &e[»]"
+    empty: "&cYou have no home. Use /{command} <name>."
+
+sethome:
+  command: "sethome"
+  aliases: ["sethouse"]
+  enabled: true
+  # Name used in /sethome without a name.
+  default-name: "home"
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    set: "&aHome &f{home} &aset ({amount}/{limit})."
+    updated: "&aHome &f{home} &aupdated."
+    limit: "&cYou reached your home limit ({amount}/{limit})."
+    invalid-name: "&cUse only letters, numbers, _ and - (up to 32)."
+    blocked-world: "&cYou cannot set a home in this world."
+
+delhome:
+  command: "delhome"
+  aliases: ["deletehome"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    usage: "&cUse: /{command} <name>"
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    deleted: "&aHome &f{home} &adeleted."
+    not-found: "&cYou do not have a home called &f{home}&c."
+
+# Leaves a home open to everyone: any player goes to it with /home <player> <home>.
+# Every new home is private.
+makepublic:
+  command: "public"
+  aliases: ["publichome"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    usage: "&cUse: /{command} <name>"
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    changed: "&aThe home &f{home} &ais now public. Other players can use &f/home {player} {home}&a."
+    already: "&eThe home &f{home} &eis already public."
+    not-found: "&cYou do not have a home called &f{home}&c."
+
+# Makes the home private again: only the owner uses it.
+makeprivate:
+  command: "makeprivate"
+  aliases: ["privatehome"]
+  enabled: true
+  permissions:
+    use: ""
+  messages:
+    usage: "&cUse: /{command} <name>"
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    changed: "&aThe home &f{home} &ais now private."
+    already: "&eThe home &f{home} &eis already private."
+    not-found: "&cYou do not have a home called &f{home}&c."

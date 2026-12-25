@@ -3,6 +3,7 @@ package essentials.command.hat;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -17,7 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** {@code /hat}: wears the item in the main hand on the head. */
 public final class HatCommand extends FeatureCommand {
 
-    /** "Hat bloqueados" of config.yml. */
+    /** "hat-itens-bloqueados" of config.yml. */
     private final Supplier<Set<Material>> blocked;
 
     public HatCommand(JavaPlugin plugin, Supplier<Set<Material>> blocked) {
@@ -27,7 +28,7 @@ public final class HatCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Wear the item in your hand";
+        return Language.of("Coloca o item da mão na cabeça", "Wear the item in your hand");
     }
 
     @Override

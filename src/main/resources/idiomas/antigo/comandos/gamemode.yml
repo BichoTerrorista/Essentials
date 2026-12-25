@@ -1,0 +1,48 @@
+# Comando de modo de jogo: /gm <modo> [jogador]
+#
+# "ativado", "permissoes", "mensagens" e "modos" valem com /essentials reload.
+# Mudanças em "comando" e "aliases" (e ativar um comando que estava desativado ao ligar)
+# só valem depois de reiniciar o servidor.
+# "aliases": outros nomes para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+# false = o comando não é registrado.
+ativado: true
+
+# Nome principal, sem a barra.
+comando: "gm"
+
+# Outros nomes para o mesmo comando. Use [] para nenhum.
+aliases:
+  - "gamemode"
+
+permissoes:
+  # "" = sem permissão: todos podem usar.
+  # Mudar o próprio modo de jogo.
+  usar: "essentials.gamemode"
+  # Mudar o modo de outro jogador (exige também a permissão "usar").
+  outros: "essentials.gamemode.outros"
+
+# Placeholders:  {comando} {player} {mode}. Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+mensagens:
+  sem-permissao: "&cVocê precisa do cargo &2Moderador &cou superior para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  uso: "&cUtilize: /{comando} [Modo de jogo]."
+  jogador-offline: "&cEste jogador não está online."
+  modo-alterado: "&eModo de jogo alterado para {mode}."
+  modo-alterado-outro: "&eModo de jogo de {player} alterado para {mode}."
+
+# nome    = texto exibido no lugar de {mode}
+# atalhos = o que pode ser digitado depois do comando (o TAB sugere os dois primeiros)
+modos:
+  survival:
+    nome: "Sobrevivência"
+    atalhos: ["0", "s", "survival", "sobrevivencia"]
+  creative:
+    nome: "Criativo"
+    atalhos: ["1", "c", "creative", "criativo"]
+  adventure:
+    nome: "Aventura"
+    atalhos: ["2", "a", "adventure", "aventura"]
+  spectator:
+    nome: "Espectador"
+    atalhos: ["3", "sp", "spectator", "espectador"]

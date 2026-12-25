@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.back.BackService;
 import essentials.command.FeatureCommand;
 import essentials.config.GeneralSettings;
+import essentials.config.Language;
 import essentials.config.RuleSettings;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
@@ -27,7 +28,7 @@ public final class BackCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Return to your last location";
+        return Language.of("Volta para o seu último local", "Return to your last location");
     }
 
     @Override

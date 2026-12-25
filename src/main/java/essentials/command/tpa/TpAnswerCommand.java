@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.tpa.TpaService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -39,7 +40,7 @@ public final class TpAnswerCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return this.accept ? "Accept a teleport request" : "Deny a teleport request";
+        return this.accept ? Language.of("Aceita um pedido de teleporte", "Accept a teleport request") : Language.of("Recusa um pedido de teleporte", "Deny a teleport request");
     }
 
     @Override
@@ -47,13 +48,13 @@ public final class TpAnswerCommand extends FeatureCommand {
         root.executes(context -> {
             Player player = allowedPlayer(context.getSource());
             return player == null ? 0 : answer(player, null);
-        }).then(Commands.argument("jogador", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("jogador"), StringArgumentType.word())
                 .suggests((context, builder) -> suggest(context.getSource().getSender() instanceof Player player
                         ? waiting(player).stream().map(Player::getName).toList() : List.of(), builder))
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
                     return player == null ? 0
-                            : answer(player, StringArgumentType.getString(context, "jogador"));
+                            : answer(player, StringArgumentType.getString(context, Language.argument("jogador")));
                 }));
     }
 

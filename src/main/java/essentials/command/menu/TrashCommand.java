@@ -3,6 +3,7 @@ package essentials.command.menu;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,7 +18,7 @@ public final class TrashCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Open a trash can";
+        return Language.of("Abre uma lixeira", "Open a trash can");
     }
 
     @Override

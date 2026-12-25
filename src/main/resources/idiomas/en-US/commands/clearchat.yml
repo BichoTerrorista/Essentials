@@ -1,0 +1,19 @@
+# /clearchat - clears the chat of every player.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "clearchat"
+aliases: ["cc"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.clearchat"
+
+# How many blank lines are sent (1 to 500).
+lines: 100
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  cleared: "&aThe chat was cleared by {player}."

@@ -1,0 +1,19 @@
+# /clearchat - limpa o chat de todos os jogadores.
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "clearchat"
+outros-nomes: ["cc", "limparchat"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.clearchat"
+
+# Quantas linhas em branco são enviadas (1 a 500).
+linhas: 100
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  limpo: "&aO chat foi limpo por {jogador}."

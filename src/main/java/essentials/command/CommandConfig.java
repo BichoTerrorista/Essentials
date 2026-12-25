@@ -1,5 +1,6 @@
 package essentials.command;
 
+import essentials.config.Language;
 import essentials.message.MessageStyle;
 import essentials.message.Messages;
 import java.util.List;
@@ -28,16 +29,18 @@ public record CommandConfig(
         String defaultName = yaml.getDefaults().getString(path + "comando");
         String name = yaml.getString(path + "comando", defaultName).toLowerCase(Locale.ROOT);
         if (!VALID_NAME.matcher(name).matches()) {
-            logger.warn("comandos/{}.yml: invalid command name '{}', using '{}'.", id, name, defaultName);
+            logger.warn(Language.of("{}: nome de comando inválido '{}', usando '{}'.",
+                    "{}: invalid command name '{}', using '{}'."), Language.file("comandos/" + id + ".yml"), name, defaultName);
             name = defaultName;
         }
 
-        List<String> aliases = yaml.getStringList(path + "aliases").stream()
+        List<String> aliases = yaml.getStringList(path + "outros-nomes").stream()
                 .map(alias -> alias.toLowerCase(Locale.ROOT))
                 .filter(alias -> {
                     boolean valid = VALID_NAME.matcher(alias).matches();
                     if (!valid) {
-                        logger.warn("comandos/{}.yml: ignoring invalid alias '{}'.", id, alias);
+                        logger.warn(Language.of("{}: outro nome inválido '{}' ignorado.",
+                                "{}: ignoring invalid alias '{}'."), Language.file("comandos/" + id + ".yml"), alias);
                     }
                     return valid;
                 })

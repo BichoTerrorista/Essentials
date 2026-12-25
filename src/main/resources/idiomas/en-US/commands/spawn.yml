@@ -1,0 +1,46 @@
+# /spawn, /setspawn and /setvipspawn.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# Permission "" = everyone can use it (not recommended for the commands that set the places).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# /spawn  whoever has the "vip" permission goes to the VIP spawn, if it is set; the others go to the normal one.
+# The same goes for joining the server, dying and falling into the void (options in config.yml).
+spawn:
+  enabled: true
+  command: "spawn"
+  aliases: ["start"]
+  permissions:
+    use: ""
+    # Who goes to the VIP spawn. OPs have this permission too.
+    vip: "essentials.spawn.vip"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    spawn-not-set: "&cThe spawn was not set yet."
+    teleported: "&eYou were teleported to the spawn."
+    teleported-vip: "&eYou were teleported to the VIP spawn."
+
+# /setspawn  the spawn becomes the place where you are, facing where you look.
+setspawn:
+  enabled: true
+  command: "setspawn"
+  aliases: ["definespawn"]
+  permissions:
+    use: "essentials.setspawn"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    spawn-set: "&aSpawn set at your position."
+
+# /setvipspawn  the same, for the VIP spawn.
+setvipspawn:
+  enabled: true
+  command: "setvipspawn"
+  aliases: ["definevipspawn"]
+  permissions:
+    use: "essentials.setspawnvip"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    spawn-set: "&aVIP spawn set at your position."

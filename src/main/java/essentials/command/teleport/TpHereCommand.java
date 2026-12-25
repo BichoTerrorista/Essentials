@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,7 +22,7 @@ public final class TpHereCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Bring a player to you";
+        return Language.of("Traz um jogador até você", "Bring a player to you");
     }
 
     @Override
@@ -32,14 +33,14 @@ public final class TpHereCommand extends FeatureCommand {
             String key = CommandConfig.allowed(sender, config.usePermission()) ? "uso" : "sem-permissao";
             config.messages().send(sender, key, Placeholder.unparsed("comando", config.name()));
             return 0;
-        }).then(Commands.argument("player", StringArgumentType.word())
+        }).then(Commands.argument(Language.argument("player"), StringArgumentType.word())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
                     if (player == null) {
                         return 0;
                     }
-                    String name = StringArgumentType.getString(context, "player");
+                    String name = StringArgumentType.getString(context, Language.argument("player"));
                     Player target = visiblePlayer(player, name);
                     if (target == null) {
                         config().messages().send(player, "jogador-offline", Placeholder.unparsed("player", name));

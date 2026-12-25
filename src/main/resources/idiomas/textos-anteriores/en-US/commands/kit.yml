@@ -1,0 +1,14 @@
+# Textos que vinham com o plugin e mudaram: quem ainda os tem recebe os atuais; os escritos pelo servidor ficam.
+editkit:
+  messages:
+    help-title: "&8&m          &r &6&lEdit kit &8&m          "
+    help-items: " &e/{command} items <kit> &8» &7Opens the menu to edit the items."
+    help-name: " &e/{command} name <kit> <name> &8» &7Changes the name shown for the kit."
+    help-cooldown: " &e/{command} cooldown <kit> <time> &8» &7Changes the cooldown to claim it again (30s, 5min, 2h, 1d, 1m)."
+    not-found: "&cThere is no kit called &f{name}&c. See the list with &e/kit&c."
+    invalid-time: "&cInvalid time. Use number + letter, like &f30s&c, &f5min&c, &f2h&c, &f1d&c or &f1m&c."
+    already-editing: "&cSomeone else is already editing the items of the kit {kit}&c. Try again when they finish."
+    items: "&aDone! The items of the kit {kit}&a were saved."
+    name-changed: "&aDone! The kit &f{name}&a is now shown as {kit}&a."
+    cooldown-changed: "&aDone! The kit {kit}&a can now be claimed again every &f{value}&a."
+    deleted-meanwhile: "&cThe kit {kit}&c was deleted while you were editing it. The items went back to your inventory."

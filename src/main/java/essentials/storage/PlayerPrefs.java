@@ -1,5 +1,6 @@
 package essentials.storage;
 
+import essentials.config.Language;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -54,7 +55,8 @@ public final class PlayerPrefs implements Listener {
                 return null;
             });
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not read the player choices", exception);
+            throw new IllegalStateException(Language.of("Não foi possível ler as escolhas dos jogadores",
+                    "Could not read the player choices"), exception);
         }
     }
 
@@ -84,7 +86,8 @@ public final class PlayerPrefs implements Listener {
                 return null;
             }).join();
         } catch (RuntimeException exception) {
-            this.plugin.getSLF4JLogger().error("Could not read the choices of {}.", player, exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível ler as escolhas de {}.",
+                    "Could not read the choices of {}."), player, exception);
         }
     }
 
@@ -136,7 +139,8 @@ public final class PlayerPrefs implements Listener {
             }
             return null;
         }).exceptionally(exception -> {
-            this.plugin.getSLF4JLogger().error("Could not save a player choice.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível salvar uma escolha de jogador.",
+                    "Could not save a player choice."), exception);
             return null;
         });
     }

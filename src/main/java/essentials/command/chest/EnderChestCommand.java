@@ -3,6 +3,7 @@ package essentials.command.chest;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,7 +17,7 @@ public final class EnderChestCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Open your ender chest";
+        return Language.of("Abre o seu baú do fim", "Open your ender chest");
     }
 
     @Override

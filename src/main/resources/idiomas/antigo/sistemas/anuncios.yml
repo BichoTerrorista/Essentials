@@ -1,0 +1,57 @@
+# ==========================================================
+#                  ANÚNCIOS AUTOMÁTICOS
+# ==========================================================
+# Mensagens enviadas a todos os jogadores de tempo em tempo: no chat, no título, na action bar e com som.
+# Sem ninguém online, nada é enviado e a vez do anúncio fica guardada.
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# Quebra de linha: \nl, /nl ou <nl>. Exemplo: "Mensagem\nl outra mensagem embaixo"
+# placeholders: {player} (quem recebe), {online} e os %placeholders% do PlaceholderAPI.
+# Aplique as alterações com /essentials reload
+
+# true = envia os anúncios; false = desliga todos.
+Ativar: false
+
+# true = ordem sorteada; false = segue a "Ordem" de cada anúncio.
+# Nos dois casos um anúncio só volta depois que todos os outros apareceram, e nunca duas vezes seguidas.
+Aleatorio: false
+
+# De quantos em quantos segundos sai um anúncio (300 = 5 minutos).
+Delay: 300
+
+# Para criar outro anúncio, copie um bloco inteiro e troque o nome dele (anuncio4, anuncio5...).
+# Dois blocos com o mesmo nome não funcionam, só o último vale.
+Anuncios:
+  anuncio1:
+    # Posição na fila, do menor para o maior. Só vale com "Aleatorio: false".
+    Ordem: 1
+
+    # Uma linha por traço; - "" deixa uma linha em branco no chat. [] não envia nada no chat.
+    Chat:
+      - ""
+      - "&6&lMEU SERVIDOR"
+      - "&fOlá &e{player}&f, participe da nossa comunidade no &9/discord"
+      - ""
+
+    # Texto no meio da tela; \nl separa o título do subtítulo. "" não mostra.
+    Title: ""
+
+    # Texto em cima da barra de itens, em uma linha só. "" não mostra.
+    Actionbar: ""
+
+    # Som tocado junto, ex.: ENTITY_PLAYER_LEVELUP. "" não toca.
+    Som: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+  anuncio2:
+    Ordem: 2
+    Chat: []
+    Title: "&6&lLOJA\nl &fAdquira seu &bVIP &fe ajude o servidor"
+    Actionbar: ""
+    Som: "ENTITY_PLAYER_LEVELUP"
+
+  anuncio3:
+    Ordem: 3
+    Chat: []
+    Title: ""
+    Actionbar: "&fTemos &a{online} &fjogadores online!"
+    Som: ""

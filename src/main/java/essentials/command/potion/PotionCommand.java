@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.inventory.Inventories;
 import essentials.message.MessageStyle;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -55,7 +56,7 @@ public final class PotionCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Make custom potions";
+        return Language.of("Cria poções personalizadas", "Make custom potions");
     }
 
     @Override
@@ -68,7 +69,8 @@ public final class PotionCommand extends FeatureCommand {
             return 0;
         });
         root.then(Commands.literal("limpar").executes(this::clear));
-        root.then(Commands.argument("effect", StringArgumentType.word())
+        root.then(Commands.literal("clear").executes(this::clear));
+        root.then(Commands.argument(Language.argument("effect"), StringArgumentType.word())
                 .suggests((context, builder) -> {
                     List<String> names = new ArrayList<>(this.aliases.keySet());
                     RegistryAccess.registryAccess().getRegistry(RegistryKey.MOB_EFFECT).stream()
@@ -77,13 +79,13 @@ public final class PotionCommand extends FeatureCommand {
                 })
                 .executes(context -> add(context, 1, DEFAULT_SECONDS))
                 // The game stores levels from 1 to 256.
-                .then(Commands.argument("level", IntegerArgumentType.integer(1, 256))
+                .then(Commands.argument(Language.argument("level"), IntegerArgumentType.integer(1, 256))
                         .executes(context -> add(context,
-                                IntegerArgumentType.getInteger(context, "level"), DEFAULT_SECONDS))
-                        .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 1_000_000))
+                                IntegerArgumentType.getInteger(context, Language.argument("level")), DEFAULT_SECONDS))
+                        .then(Commands.argument(Language.argument("seconds"), IntegerArgumentType.integer(1, 1_000_000))
                                 .executes(context -> add(context,
-                                        IntegerArgumentType.getInteger(context, "level"),
-                                        IntegerArgumentType.getInteger(context, "seconds"))))));
+                                        IntegerArgumentType.getInteger(context, Language.argument("level")),
+                                        IntegerArgumentType.getInteger(context, Language.argument("seconds")))))));
     }
 
     private int add(CommandContext<CommandSourceStack> context, int level, int seconds) {
@@ -92,7 +94,7 @@ public final class PotionCommand extends FeatureCommand {
             return 0;
         }
         CommandConfig config = config();
-        String typed = StringArgumentType.getString(context, "effect").toLowerCase(Locale.ROOT);
+        String typed = StringArgumentType.getString(context, Language.argument("effect")).toLowerCase(Locale.ROOT);
         NamespacedKey key = NamespacedKey.fromString(this.aliases.getOrDefault(typed, typed));
         PotionEffectType type = key == null
                 ? null

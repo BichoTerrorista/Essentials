@@ -1,0 +1,30 @@
+# /nick <cor> - muda só a cor do nome do próprio jogador. O nome continua o mesmo: qualquer outro texto é recusado.
+# /nick resetar (reset) - volta ao nome normal.
+#
+# Cores aceitas:
+#   &e                              as cores do jogo, de &0 a &f
+#   &#FFA600                        hexadecimal
+#   <yellow> ou <#FFA600>           MiniMessage
+#   <gradient:#FFA600:#FF5555>      degradê no nome inteiro
+#   <rainbow>                       arco-íris
+# Também dá para escrever o próprio nome, para usar mais de uma cor: /nick &eSte&cve
+#
+# A cor só aparece onde você colocar %essentials_nick% (com o PlaceholderAPI): no chat, no scoreboard (sistemas/scoreboard.yml) etc.
+# Quem não escolheu cor aparece com o nome normal.
+# Quem perde a permissão volta ao nome normal, e a cor volta junto com a permissão.
+# Mensagem "" = não envia. Permissão "" = todos.
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+comando: "nick"
+outros-nomes: ["cornome"]
+ativado: true
+permissoes:
+  usar: "essentials.nick"
+mensagens:
+  # placeholders: {comando} e {exemplos} (exemplos de cores)
+  uso: "&cUse: /{comando} <cor> ou /{comando} resetar<nl>&7Exemplos: &f{exemplos}"
+  cor-invalida: "&cSó dá para mudar a cor do nome.<nl>&7Exemplos: &f{exemplos}"
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  # placeholders: {nick} (o nome já com a cor)
+  alterado: "&aSeu nome agora aparece assim: &f{nick}"
+  resetado: "&aSeu nome voltou ao normal."

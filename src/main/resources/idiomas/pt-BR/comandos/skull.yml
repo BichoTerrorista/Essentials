@@ -1,0 +1,25 @@
+# /skull <jogador|url> - dá a cabeça de um jogador ou de uma textura.
+# URL aceita: http://textures.minecraft.net/texture/<código>, ou só o <código>
+# (em minecraft-heads.com é o campo "Minecraft-URL").
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "skull"
+outros-nomes: ["cabeca"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.skull"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  uso: "&cUtilize: /{comando} <jogador|url>"
+  invalido: "&cUse um nome de jogador ou uma URL de textures.minecraft.net."
+  nao-encontrado: "&cNão foi possível encontrar a skin de {jogador}."
+  recebida: "&aVocê recebeu a cabeça."
+  # Nome do item. {jogador} = dono da cabeça.
+  nome: "&eCabeça de {jogador}"
+  nome-url: "&eCabeça personalizada"

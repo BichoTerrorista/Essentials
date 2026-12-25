@@ -1,0 +1,132 @@
+# /edititem - edits the item in your hand.
+# Texts accept colors: &0..&f  &l &o &n &m &k &r  and  &#RRGGBB
+# Each subcommand has its own permission; all of them also require the main "use" permission.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "edititem"
+aliases: ["editaritem"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.editaritem"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  no-item: "&cYou must be holding an item."
+  title: "&6Edit item:"
+
+rename:
+  enabled: true
+  command: "rename"
+  aliases: ["renomear"]
+  permissions:
+    use: "essentials.editaritem.renomear"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} rename <name> &7- Changes the name of the item."
+    done: "&aItem renamed."
+    usage: "&cUse: /{command} rename <name>"
+
+glow:
+  enabled: true
+  command: "glow"
+  aliases: ["glowing"]
+  permissions:
+    use: "essentials.editaritem.glow"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} glow &7- Turns the glow of the item on or off."
+    enabled: "&aThe item is now glowing."
+    disabled: "&eGlow removed."
+
+addlore:
+  enabled: true
+  command: "addlore"
+  aliases: ["addline"]
+  permissions:
+    use: "essentials.editaritem.addlore"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} addlore <text> &7- Adds a line to the description."
+    done: "&aLine added to the description."
+    usage: "&cUse: /{command} addlore <text>"
+
+removelore:
+  enabled: true
+  command: "removelore"
+  aliases: ["remlore"]
+  permissions:
+    use: "essentials.editaritem.removelore"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} removelore [line] &7- Removes the description or only one line."
+    done: "&aDescription removed."
+    line-removed: "&aLine {line} removed."
+    no-lore: "&cThis item does not have that description."
+
+unbreakable:
+  enabled: true
+  command: "unbreakable"
+  aliases: ["inquebravel"]
+  permissions:
+    use: "essentials.editaritem.inquebravel"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} unbreakable &7- Turns the unbreakable item on or off."
+    enabled: "&aThe item is now unbreakable."
+    disabled: "&eThe item can break again."
+
+amount:
+  enabled: true
+  command: "amount"
+  aliases: ["quantity"]
+  permissions:
+    use: "essentials.editaritem.quantia"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} amount <number> &7- Changes the amount of the item."
+    done: "&aAmount changed to {amount}."
+    invalid: "&cThis item goes from 1 to {maximum}."
+    usage: "&cUse: /{command} amount <number>"
+
+hideattributes:
+  enabled: true
+  command: "hideattributes"
+  aliases: ["hideattribute"]
+  permissions:
+    use: "essentials.editaritem.esconderatributos"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} hideattributes &7- Hides or shows the attributes of the item."
+    enabled: "&aAttributes hidden."
+    disabled: "&eAttributes visible."
+
+addflag:
+  enabled: true
+  command: "addflag"
+  aliases: ["includeflag"]
+  permissions:
+    use: "essentials.editaritem.addflag"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} addflag <flag> &7- Adds a flag to the item."
+    done: "&aFlag {flag} added."
+    invalid: "&cUnknown flag: {flag}."
+    usage: "&cUse: /{command} addflag <flag>"
+
+delflag:
+  enabled: true
+  command: "delflag"
+  aliases: ["removeflag"]
+  permissions:
+    use: "essentials.editaritem.delflag"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    help: " &8▸ &e/{command} delflag <flag> &7- Removes a flag from the item."
+    done: "&aFlag {flag} removed."
+    invalid: "&cUnknown flag: {flag}."
+    usage: "&cUse: /{command} delflag <flag>"

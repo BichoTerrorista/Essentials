@@ -1,0 +1,17 @@
+# /trash - opens a trash can: whatever stays in it is deleted when it is closed.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "trash"
+aliases: ["bin", "disposal"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.trash"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  title: "&8Trash can (the items will be deleted)"

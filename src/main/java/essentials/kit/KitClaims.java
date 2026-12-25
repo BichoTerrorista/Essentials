@@ -1,7 +1,7 @@
 package essentials.kit;
 
+import essentials.config.Language;
 import essentials.storage.Database;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -57,7 +57,8 @@ public final class KitClaims implements Listener {
                 return null;
             });
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not read the kit claims", exception);
+            throw new IllegalStateException(Language.of("Não foi possível ler os kits pegos",
+                    "Could not read the kit claims"), exception);
         }
     }
 
@@ -87,7 +88,8 @@ public final class KitClaims implements Listener {
                 return null;
             }).join();
         } catch (RuntimeException exception) {
-            this.plugin.getSLF4JLogger().error("Could not read the kit claims of {}.", player, exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível ler os kits pegos por {}.",
+                    "Could not read the kit claims of {}."), player, exception);
         }
     }
 
@@ -123,7 +125,8 @@ public final class KitClaims implements Listener {
             }
             return null;
         }).exceptionally(exception -> {
-            this.plugin.getSLF4JLogger().error("Could not save a kit claim.", exception);
+            this.plugin.getSLF4JLogger().error(Language.of("Não foi possível salvar um kit pego.",
+                    "Could not save a kit claim."), exception);
             return null;
         });
     }

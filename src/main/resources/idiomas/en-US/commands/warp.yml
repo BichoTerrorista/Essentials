@@ -1,0 +1,80 @@
+# /warp, /warp list, /setwarp and /delwarp. Each warp is a file in plugins/Essentials/warps.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# Permission "" = everyone can use it.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# If the player moves while waiting for the "delay" of the warp, the teleport is cancelled.
+cancel-on-move: true
+
+# What /setwarp writes in a new warp; after that, edit its file in warps/<name>.yml.
+#   permission: "" = everyone can use it. {warp} = name of the warp.
+#   chat, title, actionbar: "" does not show it. Accept & or §, {warp}, {player} and %placeholders%.
+#   sound: e.g. ENTITY_ENDERMAN_TELEPORT, or NONE.  particle: e.g. PORTAL, or NONE.
+#   delay: seconds to wait before teleporting (0 = right away).
+template:
+  permission: "essentials.warp.{warp}"
+  chat: "&aYou were teleported to the warp {warp}"
+  title: "&aYou were teleported"
+  actionbar: "&aYou were teleported"
+  sound: "NONE"
+  particle: "NONE"
+  delay: 0
+
+# /warp <name>
+warp:
+  enabled: true
+  command: "warp"
+  aliases: ["gowarp"]
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    usage: "&cUse: /{command} <name>"
+    not-found: "&cThe warp {warp} does not exist."
+    no-permission-warp: "&cYou do not have permission for the warp {warp}."
+    world-unavailable: "&cThe world of the warp {warp} is not loaded."
+    wait: "&eTeleporting in {time} seconds, do not move."
+    cancelled: "&cTeleport cancelled, you moved."
+
+# /warp list  (depends on /warp being enabled)
+list:
+  enabled: true
+  # Word typed after /warp.
+  command: "list"
+  aliases: ["listar"]
+  permissions:
+    use: ""
+  messages:
+    no-permission: "&cYou do not have permission to see the warps."
+    list: "&eWarps: &f{warps}"
+    empty: "&cNo warp was created yet."
+
+# /setwarp <name>  creates the warp where you are; if the name already exists, it is moved.
+setwarp:
+  enabled: true
+  command: "setwarp"
+  aliases: ["createwarp"]
+  permissions:
+    use: "essentials.setwarp"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    usage: "&cUse: /{command} <name>"
+    invalid-name: "&cInvalid name. Use letters, numbers, - or _ (up to 32)."
+    set: "&aWarp {warp} set at your position."
+    error: "&cCould not save the warp {warp}. See the console."
+
+# /delwarp <name>  deletes the warp. Also works in the console.
+delwarp:
+  enabled: true
+  command: "delwarp"
+  aliases: ["deletewarp"]
+  permissions:
+    use: "essentials.delwarp"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    usage: "&cUse: /{command} <name>"
+    not-found: "&cThe warp {warp} does not exist."
+    removed: "&aWarp {warp} deleted."

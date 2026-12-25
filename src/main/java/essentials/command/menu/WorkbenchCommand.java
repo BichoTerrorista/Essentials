@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.FeatureCommand;
 import essentials.compat.Compat;
+import essentials.config.Language;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -17,7 +18,7 @@ public final class WorkbenchCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Open a portable crafting table";
+        return Language.of("Abre uma bancada portátil", "Open a portable crafting table");
     }
 
     @Override

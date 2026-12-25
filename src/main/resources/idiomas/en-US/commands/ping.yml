@@ -1,0 +1,20 @@
+# /ping [player] - shows the ping.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "ping"
+aliases: ["latency"]
+
+permissions:
+  # "" = everyone can use it.
+  use: ""
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <player>"
+  player-offline: "&cThe player {player} is not online."
+  own: "&eYour ping: &f{ping}ms"
+  other: "&ePing of {player}: &f{ping}ms"

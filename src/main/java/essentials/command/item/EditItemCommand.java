@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.listener.EnchantLevelListener;
 import essentials.message.MessageStyle;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -21,6 +22,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -34,8 +36,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class EditItemCommand extends FeatureCommand {
 
     /** In the order of the help list. Each one is a section of the YAML file. */
-    private static final List<String> ACTIONS = List.of("renomear", "glow", "addlore", "removelore",
-            "inquebravel", "quantia", "esconderatributos", "addflag", "delflag");
+    private static final List<String> ACTIONS = List.of("renomear", "brilho", "adicionarlore", "removerlore",
+            "inquebravel", "quantia", "esconderatributos", "adicionarflag", "removerflag");
 
     /** Colors only: what players type is never read as MiniMessage, so it cannot carry click actions. */
     private static final LegacyComponentSerializer COLORS =
@@ -62,7 +64,7 @@ public final class EditItemCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Edit the item in your hand";
+        return Language.of("Edita o item da sua mão", "Edit the item in your hand");
     }
 
     @Override
@@ -71,14 +73,14 @@ public final class EditItemCommand extends FeatureCommand {
 
         action(root, "renomear", node -> node
                 .executes(context -> usage(context, "renomear"))
-                .then(Commands.argument("text", StringArgumentType.greedyString())
+                .then(Commands.argument(Language.argument("text"), StringArgumentType.greedyString())
                         .executes(context -> edit(context, "renomear", (player, item, config) -> {
                             change(item, meta -> meta.displayName(text(context)));
                             config.messages().send(player, "feito");
                         }))));
 
-        action(root, "glow", node -> node
-                .executes(context -> edit(context, "glow", (player, item, config) -> {
+        action(root, "brilho", node -> node
+                .executes(context -> edit(context, "brilho", (player, item, config) -> {
                     ItemMeta meta = item.getItemMeta();
                     boolean on = !(meta.hasEnchantmentGlintOverride() && meta.getEnchantmentGlintOverride());
                     meta.setEnchantmentGlintOverride(on ? true : null);
@@ -86,10 +88,10 @@ public final class EditItemCommand extends FeatureCommand {
                     config.messages().send(player, on ? "ativado" : "desativado");
                 })));
 
-        action(root, "addlore", node -> node
-                .executes(context -> usage(context, "addlore"))
-                .then(Commands.argument("text", StringArgumentType.greedyString())
-                        .executes(context -> edit(context, "addlore", (player, item, config) -> {
+        action(root, "adicionarlore", node -> node
+                .executes(context -> usage(context, "adicionarlore"))
+                .then(Commands.argument(Language.argument("text"), StringArgumentType.greedyString())
+                        .executes(context -> edit(context, "adicionarlore", (player, item, config) -> {
                             change(item, meta -> {
                                 List<Component> lore = lore(meta);
                                 lore.add(text(context));
@@ -99,8 +101,8 @@ public final class EditItemCommand extends FeatureCommand {
                             config.messages().send(player, "feito");
                         }))));
 
-        action(root, "removelore", node -> node
-                .executes(context -> edit(context, "removelore", (player, item, config) -> {
+        action(root, "removerlore", node -> node
+                .executes(context -> edit(context, "removerlore", (player, item, config) -> {
                     if (lore(item.getItemMeta()).isEmpty()) {
                         config.messages().send(player, "sem-lore");
                         return;
@@ -111,9 +113,9 @@ public final class EditItemCommand extends FeatureCommand {
                     });
                     config.messages().send(player, "feito");
                 }))
-                .then(Commands.argument("line", IntegerArgumentType.integer(1))
-                        .executes(context -> edit(context, "removelore", (player, item, config) -> {
-                            int line = IntegerArgumentType.getInteger(context, "line");
+                .then(Commands.argument(Language.argument("line"), IntegerArgumentType.integer(1))
+                        .executes(context -> edit(context, "removerlore", (player, item, config) -> {
+                            int line = IntegerArgumentType.getInteger(context, Language.argument("line"));
                             List<Component> lore = lore(item.getItemMeta());
                             if (line > lore.size()) {
                                 config.messages().send(player, "sem-lore");
@@ -137,9 +139,9 @@ public final class EditItemCommand extends FeatureCommand {
 
         action(root, "quantia", node -> node
                 .executes(context -> usage(context, "quantia"))
-                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                .then(Commands.argument(Language.argument("amount"), IntegerArgumentType.integer(1))
                         .executes(context -> edit(context, "quantia", (player, item, config) -> {
-                            int amount = IntegerArgumentType.getInteger(context, "amount");
+                            int amount = IntegerArgumentType.getInteger(context, Language.argument("amount"));
                             if (amount > item.getMaxStackSize()) {
                                 config.messages().send(player, "invalida", Placeholder.unparsed(
                                         "maximo", Integer.toString(item.getMaxStackSize())));
@@ -163,18 +165,18 @@ public final class EditItemCommand extends FeatureCommand {
                     config.messages().send(player, on ? "ativado" : "desativado");
                 })));
 
-        flagAction(root, "addflag", true);
-        flagAction(root, "delflag", false);
+        flagAction(root, "adicionarflag", true);
+        flagAction(root, "removerflag", false);
     }
 
     private void flagAction(LiteralArgumentBuilder<CommandSourceStack> root, String action, boolean add) {
         List<String> names = Arrays.stream(ItemFlag.values()).map(Enum::name).toList();
         action(root, action, node -> node
                 .executes(context -> usage(context, action))
-                .then(Commands.argument("flag", StringArgumentType.word())
+                .then(Commands.argument(Language.argument("flag"), StringArgumentType.word())
                         .suggests((context, builder) -> suggest(names, builder))
                         .executes(context -> edit(context, action, (player, item, config) -> {
-                            String typed = StringArgumentType.getString(context, "flag").toUpperCase(Locale.ROOT);
+                            String typed = StringArgumentType.getString(context, Language.argument("flag")).toUpperCase(Locale.ROOT);
                             if (!names.contains(typed)) {
                                 config.messages().send(player, "invalida", Placeholder.unparsed("flag", typed));
                                 return;
@@ -212,14 +214,18 @@ public final class EditItemCommand extends FeatureCommand {
         config().messages().send(player, "titulo");
         this.actions.values().stream()
                 .filter(action -> action.enabled() && CommandConfig.allowed(player, action.usePermission()))
-                .forEach(action -> action.messages().send(player, "ajuda"));
+                .forEach(action -> action.messages().send(player, "ajuda", command()));
         return Command.SINGLE_SUCCESS;
+    }
+
+    private TagResolver command() {
+        return Placeholder.unparsed("comando", config().name());
     }
 
     private int usage(CommandContext<CommandSourceStack> context, String action) {
         Player player = permitted(context, action);
         if (player != null) {
-            this.actions.get(action).messages().send(player, "uso");
+            this.actions.get(action).messages().send(player, "uso", command());
         }
         return 0;
     }
@@ -274,7 +280,7 @@ public final class EditItemCommand extends FeatureCommand {
 
     /** The typed text with its colors, without the italics the game adds to custom names. */
     private static Component text(CommandContext<CommandSourceStack> context) {
-        return COLORS.deserialize(StringArgumentType.getString(context, "text"))
+        return COLORS.deserialize(StringArgumentType.getString(context, Language.argument("text")))
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 }

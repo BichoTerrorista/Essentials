@@ -68,8 +68,11 @@ public final class VanishService {
             // Lost the permission while away.
             player.getPersistentDataContainer().remove(this.key);
         }
+        if (this.online.isEmpty() || sees(player)) {
+            return;
+        }
         for (Player other : Bukkit.getOnlinePlayers()) {
-            if (!other.equals(player) && isVanished(other) && !sees(player)) {
+            if (!other.equals(player) && isVanished(other)) {
                 player.hidePlayer(this.plugin, other);
             }
         }

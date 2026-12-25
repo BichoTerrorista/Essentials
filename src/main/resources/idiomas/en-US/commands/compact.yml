@@ -1,0 +1,50 @@
+# /compact - compacts the items in the inventory into blocks.
+# Items that are renamed, enchanted or changed in any way are not consumed.
+# Banned items and blocked crafts of config.yml also apply here.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "compact"
+aliases: ["condense", "compactar"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.compactar"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  compacted: "&aItems compacted."
+  nothing: "&cYou do not have enough items to compact."
+
+options:
+  # Compacting system (/compact)
+  # Format: "ITEM:AMOUNT_NEEDED->RESULT:AMOUNT_MADE"
+  # Example: 9 coal make 1 block of coal
+  recipes:
+  - "COAL:9->COAL_BLOCK:1"
+  - "IRON_INGOT:9->IRON_BLOCK:1"
+  - "GOLD_INGOT:9->GOLD_BLOCK:1"
+  - "DIAMOND:9->DIAMOND_BLOCK:1"
+  - "EMERALD:9->EMERALD_BLOCK:1"
+  - "LAPIS_LAZULI:9->LAPIS_BLOCK:1"
+  - "GOLD_NUGGET:9->GOLD_INGOT:1"
+  - "MELON_SLICE:9->MELON:1"
+  - "COPPER_INGOT:9->COPPER_BLOCK:1"
+  - "REDSTONE:9->REDSTONE_BLOCK:1"
+  - "SLIME_BALL:9->SLIME_BLOCK:1"
+  - "BONE:9->BONE_BLOCK:1"
+  - "NETHER_WART:9->NETHER_WART_BLOCK:1"
+  - "DRIED_KELP:9->DRIED_KELP_BLOCK:1"
+  - "ICE:9->PACKED_ICE:1"
+  - "PACKED_ICE:9->BLUE_ICE:1"
+  - "RAW_IRON:9->RAW_IRON_BLOCK:1"
+  - "RAW_COPPER:9->RAW_COPPER_BLOCK:1"
+  - "RAW_GOLD:9->RAW_GOLD_BLOCK:1"
+  - "BAMBOO:9->BAMBOO_BLOCK:1"
+  - "RESIN_CLUMP:9->RESIN_BLOCK:1"
+  - "HONEYCOMB:4->HONEYCOMB_BLOCK:1"
+  - "AMETHYST_SHARD:4->AMETHYST_BLOCK:1"
+  - "MAGMA_CREAM:4->MAGMA_BLOCK:1"

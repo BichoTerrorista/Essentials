@@ -93,7 +93,7 @@ public final class Messages {
             matcher.appendReplacement(result, "<" + tag + ">");
         }
         matcher.appendTail(result);
-        return MINI_MESSAGE.deserialize(result.toString(), tags.build());
+        return MINI_MESSAGE.deserialize(result.toString(), PlaceholderNames.all(tags.build()));
     }
 
     private Component external(Player viewer, String placeholder) {

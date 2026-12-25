@@ -145,7 +145,7 @@ public final class SpawnerListener implements Listener {
         }, 10);
     }
 
-    /** Silk Touch always drops the spawner on the ground; spawner.yml ("Chances") may make that a matter of chance. */
+    /** Silk Touch always drops the spawner on the ground; sistemas/spawner.yml ("chances") may make that a matter of chance. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         if (!this.spawners.config().enabled()) {
@@ -177,9 +177,9 @@ public final class SpawnerListener implements Listener {
     private void roll(Player player, Block block, EntityType type, SpawnerSettings.Chance chance) {
         if (ThreadLocalRandom.current().nextDouble(100) < chance.percent()) {
             drop(block, this.spawners.item(player, type));
-            chance.messages().send(player, "Sucesso");
+            chance.messages().send(player, "sucesso");
         } else {
-            chance.messages().send(player, "Erro");
+            chance.messages().send(player, "erro");
         }
     }
 }

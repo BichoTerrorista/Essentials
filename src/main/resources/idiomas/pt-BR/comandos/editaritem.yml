@@ -1,0 +1,132 @@
+# /editaritem - edita o item que está na mão.
+# Textos aceitam cores: &0..&f  &l &o &n &m &k &r  e  &#RRGGBB
+# Cada subcomando tem a própria permissão; todos exigem também a permissão "usar" principal.
+# "comando" e "outros-nomes" só mudam depois de reiniciar o servidor.
+# Mensagem vazia ("") não é enviada. Aceita placeholders do PlaceholderAPI (%...%).
+# "outros-nomes": o que mais pode ser digitado para o mesmo comando, ex.: ["nome1", "nome2"]. [] = nenhum.
+
+ativado: true
+comando: "editaritem"
+outros-nomes: ["edititem"]
+
+permissoes:
+  # "" = todos podem usar.
+  usar: "essentials.editaritem"
+
+mensagens:
+  sem-permissao: "&cVocê não tem permissão para usar este comando."
+  apenas-jogadores: "&cApenas jogadores podem usar este comando."
+  sem-item: "&cVocê deve estar segurando um item."
+  titulo: "&6Editar item:"
+
+renomear:
+  ativado: true
+  comando: "renomear"
+  outros-nomes: ["rename"]
+  permissoes:
+    usar: "essentials.editaritem.renomear"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} renomear <nome> &7- Muda o nome do item."
+    feito: "&aItem renomeado."
+    uso: "&cUse: /{comando} renomear <nome>"
+
+brilho:
+  ativado: true
+  comando: "brilho"
+  outros-nomes: ["glow"]
+  permissoes:
+    usar: "essentials.editaritem.glow"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} brilho &7- Liga ou desliga o brilho do item."
+    ativado: "&aO item agora está brilhando."
+    desativado: "&eBrilho removido."
+
+adicionarlore:
+  ativado: true
+  comando: "adicionarlore"
+  outros-nomes: ["addlore"]
+  permissoes:
+    usar: "essentials.editaritem.addlore"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} adicionarlore <texto> &7- Adiciona uma linha à descrição."
+    feito: "&aLinha adicionada à descrição."
+    uso: "&cUse: /{comando} adicionarlore <texto>"
+
+removerlore:
+  ativado: true
+  comando: "removerlore"
+  outros-nomes: ["removelore", "remlore"]
+  permissoes:
+    usar: "essentials.editaritem.removelore"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} removerlore [linha] &7- Remove a descrição ou só uma linha."
+    feito: "&aDescrição removida."
+    linha-removida: "&aLinha {linha} removida."
+    sem-lore: "&cEste item não tem essa descrição."
+
+inquebravel:
+  ativado: true
+  comando: "inquebravel"
+  outros-nomes: ["unbreakable"]
+  permissoes:
+    usar: "essentials.editaritem.inquebravel"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} inquebravel &7- Liga ou desliga o item inquebrável."
+    ativado: "&aO item agora é inquebrável."
+    desativado: "&eO item voltou a quebrar."
+
+quantia:
+  ativado: true
+  comando: "quantia"
+  outros-nomes: ["quantidade"]
+  permissoes:
+    usar: "essentials.editaritem.quantia"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} quantia <número> &7- Muda a quantia do item."
+    feito: "&aQuantia alterada para {quantia}."
+    invalida: "&cEste item vai de 1 a {maximo}."
+    uso: "&cUse: /{comando} quantia <número>"
+
+esconderatributos:
+  ativado: true
+  comando: "esconderatributos"
+  outros-nomes: ["hideattributes"]
+  permissoes:
+    usar: "essentials.editaritem.esconderatributos"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} esconderatributos &7- Esconde ou mostra os atributos do item."
+    ativado: "&aAtributos escondidos."
+    desativado: "&eAtributos visíveis."
+
+adicionarflag:
+  ativado: true
+  comando: "adicionarflag"
+  outros-nomes: ["addflag"]
+  permissoes:
+    usar: "essentials.editaritem.addflag"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} adicionarflag <flag> &7- Adiciona uma flag ao item."
+    feito: "&aFlag {flag} adicionada."
+    invalida: "&cFlag desconhecida: {flag}."
+    uso: "&cUse: /{comando} adicionarflag <flag>"
+
+removerflag:
+  ativado: true
+  comando: "removerflag"
+  outros-nomes: ["delflag"]
+  permissoes:
+    usar: "essentials.editaritem.delflag"
+  mensagens:
+    sem-permissao: "&cVocê não tem permissão para usar este comando."
+    ajuda: " &8▸ &e/{comando} removerflag <flag> &7- Remove uma flag do item."
+    feito: "&aFlag {flag} removida."
+    invalida: "&cFlag desconhecida: {flag}."
+    uso: "&cUse: /{comando} removerflag <flag>"

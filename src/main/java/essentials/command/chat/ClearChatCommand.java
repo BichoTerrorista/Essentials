@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.MessageStyle;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
@@ -33,7 +34,7 @@ public final class ClearChatCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Clear the chat for everyone";
+        return Language.of("Limpa o chat de todos", "Clear the chat for everyone");
     }
 
     @Override

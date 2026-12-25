@@ -1,0 +1,16 @@
+# /sudo <player> <message or /command> - forces the player to talk or to run a command.
+# E.g. /sudo Nick hi   |   /sudo Nick /kit
+# Those who are not OP cannot use it on OPs or on those who have "essentials.sudo.isento".
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "sudo"
+aliases: ["force"]
+enabled: true
+permissions:
+  use: "essentials.sudo"
+messages:
+  usage: "&cUse: /{command} <player> <message or /command>"
+  no-permission: "&cYou do not have permission to use this command."
+  player-offline: "&cThe player {player} is not online."
+  protected: "&cYou cannot use this on {player}."
+  executed: "&aYou forced &f{player} &ato run: &f{action}"

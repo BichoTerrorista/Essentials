@@ -1,0 +1,27 @@
+# ==========================================================
+#                            KIT
+# ==========================================================
+# The name of the kit is the name of this file.
+# In game: /editkit items <name>, /editkit name <name> <display-name> and /editkit cooldown <name> <time>
+#
+# Colors: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# Apply the changes with /essentials reload
+
+# Name of the kit, only to identify the file.
+name: ""
+
+# Name shown to the players. Accepts colors.
+display-name: ""
+
+# Permission to claim the kit. "" = everyone.
+permission: ""
+
+# Cooldown to claim it again, in seconds (86400 = 1 day). Also accepts "30min", "12h", "1d" or "1m" (1 month).
+# 0 = no cooldown.
+cooldown: 0
+
+# When the kit was created. Filled in by the plugin; do not change it.
+created: 0
+
+# The items, one per line. The easiest way to change them is in game, with /editkit items <name>
+items: []

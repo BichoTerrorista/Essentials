@@ -1,0 +1,53 @@
+# ==========================================================
+#                STACKS OF MOBS AND ITEMS
+# ==========================================================
+# Joins equal mobs into a single mob, and equal items on the ground into a single item, with the amount written above.
+# Fewer entities in the world = less lag.
+#
+# Colors: &0..&f  &l &o &n &m &k   |   hexadecimal: &#RRGGBB
+# Apply the changes with /essentials reload (also applies to what is already in the world).
+
+# ==========================================================
+#                           MOBS
+# ==========================================================
+# Only mobs that come from spawners are joined; natural ones never are.
+
+mobs:
+  # With false, no new mob is joined; the stacks that already exist keep working.
+  enabled: true
+
+  # Maximum mobs in a stack (1 to 100000). When it is full, the next mob starts another stack.
+  maximum: 100
+
+  # Distance, in blocks, in which a new mob looks for a stack of the same type to join (1 to 64).
+  radius: 8.0
+
+  # true = stacked mobs walk, attack and react normally.
+  # false = they stand still and do not attack.
+  ai: false
+
+  # Each death takes one mob off the stack per spawner in the chunk: 2 spawners = 2 at a time, 3 = 3 at a time...
+  # true = counts only the spawners of the same mob. false = counts every spawner of the chunk.
+  count-same-type: true
+
+  # Text above the mob. "" = no text. placeholders: {amount}, {mob}
+  hologram: "&e&l{amount}x &f{mob}"
+
+# ==========================================================
+#                   ITEMS ON THE GROUND
+# ==========================================================
+
+items:
+  # With false, items go back to the normal of the game; those already above a full stack stay whole.
+  enabled: true
+
+  # Maximum items in a stack (1 to 100000). When it is full, another one starts.
+  # The stack disappears after 5 minutes on the ground, like any item; a new item that joins renews the time.
+  maximum: 1000
+
+  # Distance, in blocks, in which equal items join (0.5 to 16).
+  # A high value may pull items through walls.
+  radius: 2.0
+
+  # Text above the item. "" = no text. placeholders: {amount}, {item}
+  hologram: "&e&l{amount}x &f{item}"

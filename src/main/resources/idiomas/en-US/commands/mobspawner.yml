@@ -1,0 +1,20 @@
+# /mobspawner <player/all> <type> <amount> - gives spawners.
+# Item, chances, names and textures are in plugins/Essentials/systems/spawner.yml.
+# Breaking with Silk Touch always drops the spawner on the ground; the percentage (optional) is in "chances" of systems/spawner.yml.
+# "enabled: false" turns off the whole spawner system (command, placing and breaking).
+# Message "" = not sent. Permission "" = everyone.
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+command: "mobspawner"
+aliases: ["givespawner"]
+enabled: true
+permissions:
+  use: "essentials.mobspawner"
+messages:
+  usage: "&cUse: /{command} <player/all> <type> <amount>"
+  no-permission: "&cYou do not have permission to use this command."
+  player-offline: "&cThe player {player} is not online."
+  invalid-type: "&cUnknown spawner type: {type}."
+  given: "&bYou gave &f{amount}x {type} Spawners &bto the player &f{player}&b."
+  given-all: "&bYou gave &f{amount}x {type} Spawners &bto every player."
+  # Sent to whoever receives it. "" = not sent.
+  received: ""

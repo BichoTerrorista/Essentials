@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import essentials.command.CommandConfig;
 import essentials.command.FeatureCommand;
+import essentials.config.Language;
 import essentials.message.MessageStyle;
 import essentials.tpa.TpaService;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -50,7 +51,7 @@ public final class TpaCommand extends FeatureCommand {
 
     @Override
     protected String description() {
-        return "Ask to teleport to a player";
+        return Language.of("Pede para ir até um jogador", "Ask to teleport to a player");
     }
 
     @Override
@@ -69,11 +70,11 @@ public final class TpaCommand extends FeatureCommand {
     }
 
     private RequiredArgumentBuilder<CommandSourceStack, String> target() {
-        return Commands.argument("jogador", StringArgumentType.word())
+        return Commands.argument(Language.argument("jogador"), StringArgumentType.word())
                 .suggests((context, builder) -> suggestPlayers(context, builder))
                 .executes(context -> {
                     Player player = allowedPlayer(context.getSource());
-                    return player == null ? 0 : ask(player, StringArgumentType.getString(context, "jogador"));
+                    return player == null ? 0 : ask(player, StringArgumentType.getString(context, Language.argument("jogador")));
                 });
     }
 

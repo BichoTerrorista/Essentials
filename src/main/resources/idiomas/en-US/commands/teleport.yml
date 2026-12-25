@@ -1,0 +1,46 @@
+# /tp and /tphere - administrative teleport commands.
+# For selectors (@a, @p...) use the command of the game: /minecraft:tp
+# Nobody can teleport to themselves, not even with the command of the game.
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+# /tp <player>              goes to the player
+# /tp <player> <target>     takes a player to another
+# /tp <x> <y> <z>           goes to the coordinates (to use ~, /minecraft:tp)
+# /tp <player> <x> <y> <z>  takes a player to the coordinates
+tp:
+  enabled: true
+  command: "tp"
+  aliases: ["teleport"]
+  permissions:
+    use: "essentials.tp"
+    # Take a player to another (also requires the "use" permission).
+    others: "essentials.tp.outros"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    usage: "&cUse: /{command} <player> [target] or /{command} [player] <x> <y> <z>"
+    yourself: "&cYou cannot teleport to yourself."
+    teleported-coordinates: "&eYou were teleported to {x} {y} {z}."
+    teleported-other-coordinates: "&e{player} was teleported to {x} {y} {z}."
+    player-offline: "&cThe player {player} is not online."
+    teleported: "&eYou were teleported to {player}."
+    teleported-other: "&e{player} was teleported to {target}."
+
+# /tphere <player>          brings the player to you
+tphere:
+  enabled: true
+  command: "tphere"
+  aliases: ["pull", "s"]
+  permissions:
+    use: "essentials.tphere"
+  messages:
+    no-permission: "&cYou do not have permission to use this command."
+    players-only: "&cOnly players can use this command."
+    usage: "&cUse: /{command} <player>"
+    player-offline: "&cThe player {player} is not online."
+    yourself: "&cYou cannot pull yourself."
+    pulled: "&eYou pulled {player} to you."
+    # Sent to whoever was pulled.
+    was-pulled: "&eYou were pulled by {player}."

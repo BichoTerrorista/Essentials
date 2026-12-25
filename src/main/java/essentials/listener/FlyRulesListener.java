@@ -46,16 +46,21 @@ public final class FlyRulesListener implements Listener {
         this.refused = refused;
     }
 
+    /** Most of this runs on every block a flying player crosses: nothing to look at when no rule is set. */
+    private boolean unused() {
+        ServerSettings server = this.settings.get().server();
+        return server.noFlyWorlds().isEmpty() && server.noFlyRegions().isEmpty();
+    }
+
     public boolean forbidden(Player player, Location location) {
+        if (unused()) {
+            return false;
+        }
         GameMode mode = player.getGameMode();
         if (mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR || player.hasPermission(BYPASS)) {
             return false;
         }
         ServerSettings server = this.settings.get().server();
-        // Runs on every block a flying player crosses: nothing to look at when no rule is set.
-        if (server.noFlyWorlds().isEmpty() && server.noFlyRegions().isEmpty()) {
-            return false;
-        }
         if (server.noFlyWorlds().contains(location.getWorld().getName().toLowerCase(Locale.ROOT))) {
             return true;
         }
@@ -77,6 +82,9 @@ public final class FlyRulesListener implements Listener {
 
     /** One tick later: the player is by then where the event is taking them. */
     private void groundSoon(Player player) {
+        if (unused()) {
+            return;
+        }
         player.getScheduler().runDelayed(this.plugin, task -> ground(player, player.getLocation()), () -> { }, 1);
     }
 

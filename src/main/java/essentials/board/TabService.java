@@ -1,5 +1,6 @@
 package essentials.board;
 
+import essentials.config.Language;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,12 +23,13 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 /**
- * Header and footer of the player list, group prefixes and sorting, set by tab.yml. A team for each
+ * Header and footer of the player list, group prefixes and sorting, set by sistemas/tab.yml. A team for each
  * player on every viewer's scoreboard sorts the list and puts the prefix above the head.
  */
 public final class TabService implements Listener {
 
-    private record Look(int order, String prefix, String suffix) {
+    /** @param color of the name above the head; null = the one of the game */
+    private record Look(int order, String prefix, String suffix, NamedTextColor color) {
     }
 
     private record Shown(Look look, String team) {
@@ -36,6 +38,8 @@ public final class TabService implements Listener {
     /** What one player currently sees, so that packets are only sent when something changed. */
     private static final class View {
         final Map<UUID, Shown> shown = new HashMap<>();
+        /** The looks that {@link #shown} is already up to date with. */
+        Map<UUID, Look> synced;
         Scoreboard board;
         String header;
         String footer;
@@ -55,6 +59,8 @@ public final class TabService implements Listener {
     private final BoardText text;
     private final GroupSource groupSource;
     private final Map<UUID, View> views = new ConcurrentHashMap<>();
+    /** What everyone looked like in the last redraw; replaced only when something changed. */
+    private Map<UUID, Look> looks = Map.of();
     private volatile TabSettings settings = TabSettings.off();
     /** Ticks since the last redraw. */
     private long elapsed;
@@ -101,7 +107,8 @@ public final class TabService implements Listener {
             return;
         }
         if (!PlayerBoards.supported()) {
-            this.plugin.getSLF4JLogger().warn("This server has no per-player scoreboards: tab.yml is not used");
+            this.plugin.getSLF4JLogger().warn(Language.of("Este servidor não tem scoreboard por jogador: sistemas/tab.yml não é usado",
+                    "This server has no per-player scoreboards: systems/tab.yml is not used"));
             return;
         }
         this.groupSource.refresh();
@@ -134,6 +141,8 @@ public final class TabService implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
+        // Whoever comes back looking the same still needs a new team on every scoreboard.
+        this.looks = Map.of();
         this.views.remove(id);
         for (View other : this.views.values()) {
             Shown gone = other.shown.remove(id);
@@ -155,16 +164,22 @@ public final class TabService implements Listener {
                 looks.put(player.getUniqueId(), look(current, player, index));
             }
         }
+        // The same object while nothing changes, so that most redraws do not compare everyone with everyone.
+        if (!looks.equals(this.looks)) {
+            this.looks = looks;
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             View view = this.views.computeIfAbsent(player.getUniqueId(), id -> new View());
             Scoreboard board = this.boards.of(player);
             if (view.board != board) {
                 view.board = board;
                 view.shown.clear();
+                view.synced = null;
                 view.listName = null;
             }
-            if (teams) {
-                syncTeams(current, view, looks);
+            if (teams && view.synced != this.looks) {
+                syncTeams(current, view, this.looks);
+                view.synced = this.looks;
             }
             refresh(current, player, view, indexes.get(player.getUniqueId()));
         }
@@ -172,9 +187,15 @@ public final class TabService implements Listener {
 
     private Look look(TabSettings current, Player player, int index) {
         TabSettings.Group group = current.groups().get(index);
-        return new Look(current.sort() ? index : 0,
-                current.names() ? this.text.fill(player, group.tagPrefix()) : "",
-                current.names() ? this.text.fill(player, group.tagSuffix()) : "");
+        int order = current.sort() ? index : 0;
+        if (!current.names()) {
+            return new Look(order, "", "", null);
+        }
+        String prefix = this.text.fill(player, group.tagPrefix());
+        TextColor color = lastColor(prefix);
+        // Above the head only the 16 classic colors exist.
+        return new Look(order, prefix, this.text.fill(player, group.tagSuffix()),
+                color == null ? null : NamedTextColor.nearestTo(color));
     }
 
     /**
@@ -208,9 +229,8 @@ public final class TabService implements Listener {
             if (current.names()) {
                 team.prefix(this.text.parse(look.prefix()));
                 team.suffix(this.text.parse(look.suffix()));
-                TextColor tagColor = lastColor(look.prefix());
-                if (tagColor != null) {
-                    team.color(NamedTextColor.nearestTo(tagColor)); // above the head only the 16 classic colors exist
+                if (look.color() != null) {
+                    team.color(look.color());
                 }
             }
             view.shown.put(entry.getKey(), new Shown(look, name));
@@ -288,8 +308,8 @@ public final class TabService implements Listener {
 
     /** @param known the group of the player when this tick already found it, or null */
     private void refresh(TabSettings current, Player player, View view, Integer known) {
-        String head = this.text.fill(player, String.join("\n", current.header()));
-        String foot = this.text.fill(player, String.join("\n", current.footer()));
+        String head = this.text.fill(player, current.header());
+        String foot = this.text.fill(player, current.footer());
         if (!head.equals(view.header) || !foot.equals(view.footer)) {
             view.header = head;
             view.footer = foot;

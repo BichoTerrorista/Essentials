@@ -1,0 +1,25 @@
+# /skull <player|url> - gives the head of a player or of a texture.
+# Accepted URL: http://textures.minecraft.net/texture/<code>, or only the <code>
+# (on minecraft-heads.com it is the "Minecraft-URL" field).
+# "command" and "aliases" only change after restarting the server.
+# An empty message ("") is not sent. Accepts PlaceholderAPI placeholders (%...%).
+# "aliases": other names for the same command, e.g. ["name1", "name2"]. [] = none.
+
+enabled: true
+command: "skull"
+aliases: ["head"]
+
+permissions:
+  # "" = everyone can use it.
+  use: "essentials.skull"
+
+messages:
+  no-permission: "&cYou do not have permission to use this command."
+  players-only: "&cOnly players can use this command."
+  usage: "&cUse: /{command} <player|url>"
+  invalid: "&cUse a player name or a textures.minecraft.net URL."
+  not-found: "&cCould not find the skin of {player}."
+  received: "&aYou received the head."
+  # Item name. {player} = owner of the head.
+  name: "&eHead of {player}"
+  name-url: "&eCustom head"

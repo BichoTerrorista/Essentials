@@ -1,0 +1,120 @@
+# ==========================================================
+#                           MENU
+# ==========================================================
+# Cada arquivo desta pasta é um menu. Para criar outro, copie este com outro nome.
+#
+# Cores: &0..&f  &l &o &n &m &k &r   |   hexadecimal: &#RRGGBB
+# placeholders: {jogador} e os %placeholders% do PlaceholderAPI.
+# Aplique as alterações com /essentials reload (um comando novo em "comando" precisa reiniciar o servidor)
+
+# Comandos que abrem o menu, separados por |
+# Pode ser um comando do próprio plugin: com "kit" aqui, /kit abre o menu e /kit <nome> continua pegando o kit.
+# "" = sem comando: o menu só abre pelo "open:" de outro menu.
+comando: "lojacash|shop"
+
+# Permissão para abrir. "" = todos.
+permissao: "essentials.menu.lojacash"
+
+# Título do menu.
+titulo: "&8[&6Loja Cash&8] &nMenu da loja"
+
+# Quantidade de espaços: 9, 18, 27, 36, 45 ou 54.
+tamanho: 36
+
+# ==========================================================
+#                           ITENS
+# ==========================================================
+# Um bloco por item. O nome do bloco é livre, só não pode repetir.
+#
+#   slot            posição no menu, começando em 0
+#   clique-esquerdo comando do clique esquerdo. "" = não faz nada
+#   clique-direito  comando do clique direito. "" = não faz nada
+#   material        nome do item, ou o código de uma textura de cabeça
+#   brilho          true = brilha como encantado
+#   nome            nome do item
+#   descricao       linhas abaixo do nome
+#
+# O que colocar em clique-esquerdo e clique-direito:
+#
+#   "/tags"                              o jogador executa, com as permissões dele
+#   "console: give {jogador} diamond 1"   o console executa. O comando vai sem barra
+#   "open: OutroMenu.yml"                abre outro menu desta pasta, sem usar comando
+#
+# Código da textura: o final de textures.minecraft.net/texture/<código>
+
+itens:
+  tags:
+    slot: 10
+    clique-esquerdo: "/tags"
+    clique-direito: "/tags"
+    material: "NAME_TAG"
+    nome: "&e&lLOJA DAS TAGS"
+    brilho: true
+    descricao:
+      - ""
+      - "&a▸ &lCLIQUE &7para ver a loja completa!"
+
+  chaves:
+    slot: 12
+    clique-esquerdo: "/lojachaves"
+    clique-direito: "/lojachaves"
+    material: "ENDER_CHEST"
+    nome: "&5&lLOJA DAS CHAVES"
+    descricao:
+      - ""
+      - "&a▸ &lCLIQUE &7para ver a loja completa!"
+
+  itens:
+    slot: 14
+    clique-esquerdo: "/lojaitens"
+    clique-direito: "/lojaitens"
+    material: "DIAMOND_PICKAXE"
+    nome: "&b&lITENS ESPECIAIS"
+    brilho: true
+    descricao:
+      - ""
+      - "&a▸ &lCLIQUE &7para ver a loja completa!"
+
+  diversos:
+    slot: 16
+    clique-esquerdo: "/lojadiversos"
+    clique-direito: "/lojadiversos"
+    material: "WRITTEN_BOOK"
+    nome: "&a&lDIVERSOS"
+    brilho: true
+    descricao:
+      - ""
+      - "&a▸ &lCLIQUE &7para ver a loja completa!"
+
+  mensagens:
+    slot: 19
+    clique-esquerdo: "/lojamsg"
+    clique-direito: "/lojamsg"
+    material: "WRITABLE_BOOK"
+    nome: "&d&lMENSAGENS"
+    brilho: true
+    descricao:
+      - ""
+      - "&a▸ &lCLIQUE &7para ver a loja completa!"
+
+  boosters:
+    slot: 21
+    clique-esquerdo: ""
+    clique-direito: ""
+    material: "BLAZE_POWDER"
+    nome: "&e&lBOOSTERS"
+    brilho: true
+    descricao:
+      - ""
+      - "&cEm breve"
+
+  cosmeticos:
+    slot: 23
+    clique-esquerdo: ""
+    clique-direito: ""
+    material: "ECHO_SHARD"
+    nome: "&6&lCOSMÉTICOS"
+    brilho: true
+    descricao:
+      - ""
+      - "&cEm breve"

@@ -36,11 +36,21 @@ public final class YamlText {
         return edit(text, path, lines -> Stream.concat(lines.stream(), entry.stream()).toList());
     }
 
-    /** Like {@link #set}, writing a list on one line: {@code key: [a, b]}. */
+    /** Like {@link #set}, writing a list on one line: {@code key: ["a", "b"]}. */
     public static String setInline(String text, String path, List<String> values) {
         String key = path.substring(path.lastIndexOf('.') + 1);
-        List<String> line = List.of(key + ": [" + String.join(", ", values) + "]");
+        List<String> line = List.of(key + ": [" + String.join(", ", values.stream().map(value -> '"' + value + '"').toList()) + "]");
         return edit(text, path, lines -> line);
+    }
+
+    /** Like {@link #set}, for a list of texts: every item is written between double quotes. */
+    public static String setQuoted(String text, String path, List<String> values) {
+        if (values.isEmpty()) {
+            return setInline(text, path, values);
+        }
+        List<String> block = new ArrayList<>(List.of(path.substring(path.lastIndexOf('.') + 1) + ":"));
+        values.forEach(value -> block.add("  - \"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""));
+        return edit(text, path, lines -> block);
     }
 
     /** The change gets and returns the lines of {@code path} without their indentation. */
@@ -68,7 +78,9 @@ public final class YamlText {
                 if (line.isBlank()) {
                     continue;
                 }
-                if (line.length() - line.stripLeading().length() <= indent) {
+                int column = line.length() - line.stripLeading().length();
+                // A list may start in the same column as its option.
+                if (column < indent || column == indent && !line.startsWith("- ", column)) {
                     break;
                 }
                 end = next + 1;
@@ -85,8 +97,8 @@ public final class YamlText {
 
     private static List<String> dump(String key, Object value) {
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.options().width(1000);
+        yaml.options().width(Integer.MAX_VALUE);
         yaml.set(key, value);
-        return List.of(yaml.saveToString().stripTrailing().split("\n"));
+        return List.of(Quotes.standardize(yaml.saveToString()).stripTrailing().split("\n"));
     }
 }
