@@ -25,7 +25,7 @@
 - 🧩 **Create your own:** menus, commands and placeholders, without coding.
 - ⚙️ **Systems:** spawners with the head of the mob, stacks of mobs and items, elevator and command protection.
 - 🌐 **Velocity network:** `/lobby` and `/online` work with nothing installed on the proxy.
-- 🇧🇷 🇺🇸 **Two languages:** folders, options, comments and messages in Portuguese or English.
+- 🌎 **Two languages:** folders, options, comments and messages in Portuguese or English.
 - 🚀 **Made to be light:** database and files off the main thread.
 
 ## 📋 Requirements
