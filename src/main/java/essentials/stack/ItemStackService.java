@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -36,7 +35,6 @@ public final class ItemStackService {
     private final NamespacedKey amountKey;
     private final Supplier<StackSettings> stacks;
     private final Supplier<GeneralSettings> settings;
-    // Concurrent: on Folia each region has its own thread.
     private final Set<UUID> watched = ConcurrentHashMap.newKeySet();
 
     public ItemStackService(Plugin plugin, Supplier<StackSettings> stacks, Supplier<GeneralSettings> settings) {
@@ -156,7 +154,7 @@ public final class ItemStackService {
     private void joinNearby(Item item, Location at) {
         StackSettings.Items options = this.stacks.get().items();
         double radius = options.radius();
-        if (total(item) >= options.max() || !joinable(item) || !Bukkit.isOwnedByCurrentRegion(at, 1)) {
+        if (total(item) >= options.max() || !joinable(item)) {
             return;
         }
         ItemStack stack = item.getItemStack();

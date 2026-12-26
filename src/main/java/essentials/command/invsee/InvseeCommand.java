@@ -15,7 +15,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -24,8 +23,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** {@code /invsee <player>}. */
 public final class InvseeCommand extends FeatureCommand {
-
-    private static final boolean FOLIA = isFolia();
 
     public InvseeCommand(JavaPlugin plugin) {
         super(plugin, "invsee");
@@ -69,11 +66,6 @@ public final class InvseeCommand extends FeatureCommand {
         }
         if (viewer.equals(target)) {
             config.messages().send(viewer, "voce-mesmo");
-            return false;
-        }
-        // Folia: another region's player cannot be touched from this thread.
-        if (FOLIA && !Bukkit.isOwnedByCurrentRegion(target)) {
-            config.messages().send(viewer, "muito-longe");
             return false;
         }
 
@@ -126,14 +118,5 @@ public final class InvseeCommand extends FeatureCommand {
     private Component line(Player viewer, String key, TagResolver player) {
         return config().messages().component(viewer, key, player)
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
-    }
-
-    private static boolean isFolia() {
-        try {
-            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
-            return true;
-        } catch (ClassNotFoundException paper) {
-            return false;
-        }
     }
 }

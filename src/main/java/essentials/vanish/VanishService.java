@@ -92,18 +92,8 @@ public final class VanishService {
         player.setCollidable(false);
         player.setSleepingIgnored(true);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (!viewer.equals(player)) {
-                Runnable conceal = () -> {
-                    if (isVanished(player) && !sees(viewer)) {
-                        viewer.hidePlayer(this.plugin, player);
-                    }
-                };
-                // At once when possible, so that someone joining vanished is never seen.
-                if (Bukkit.isOwnedByCurrentRegion(viewer)) {
-                    conceal.run();
-                } else {
-                    viewer.getScheduler().run(this.plugin, task -> conceal.run(), () -> { });
-                }
+            if (!viewer.equals(player) && isVanished(player) && !sees(viewer)) {
+                viewer.hidePlayer(this.plugin, player);
             }
         }
         // Mobs that were already chasing would otherwise keep going.
@@ -131,7 +121,7 @@ public final class VanishService {
         player.sendActionBar(net.kyori.adventure.text.Component.empty());
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (!viewer.equals(player)) {
-                viewer.getScheduler().run(this.plugin, task -> viewer.showPlayer(this.plugin, player), () -> { });
+                viewer.showPlayer(this.plugin, player);
             }
         }
     }

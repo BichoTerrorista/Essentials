@@ -21,7 +21,7 @@ Nos dois arquivos valem `&`, `&#RRGGBB`, degradê (`<#FFA600>texto</#DBDBDB>`), 
 `{online}`, `{ping}` e `{mundo}` e, com o PlaceholderAPI, qualquer `%placeholder%`. `ativado: false` desliga o
 sistema (o jogador volta ao scoreboard normal do servidor) e `/essentials reload` aplica as mudanças.
 Cada jogador passa a ter um scoreboard próprio do Essentials; se outro plugin (como o TAB) também cuida da
-lista ou do scoreboard, desligue um dos dois. Não funciona em servidores sem scoreboards por jogador (Folia).
+lista ou do scoreboard, desligue um dos dois.
 
 ## Anúncios automáticos
 

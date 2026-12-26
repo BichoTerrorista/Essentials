@@ -102,8 +102,7 @@ public final class GameModeCommand extends FeatureCommand {
         }
 
         GameMode mode = resolved.get();
-        // Entity work belongs to the owning thread: Folia-safe, and immediate on plain Paper.
-        target.getScheduler().run(this.plugin, task -> target.setGameMode(mode), () -> { });
+        target.setGameMode(mode);
 
         TagResolver modeName = Placeholder.component("mode",
                 config.messages().render(sender, LegacyFormat.toMiniMessage(current.names().get(mode))));

@@ -4,7 +4,6 @@ main: essentials.Essentials
 description: '${description}'
 api-version: '${apiVersion}'
 authors: [ drakogamercraft ]
-folia-supported: true
 softdepend: [ PlaceholderAPI, Vault, WorldGuard, LuckPerms ]
 # The connection pool of the database; the server downloads it on the first start.
 libraries:

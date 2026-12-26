@@ -4,7 +4,6 @@ import essentials.config.GeneralSettings;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -53,10 +52,6 @@ public final class MobStackService {
         StackSettings.Mobs options = this.stacks.get().mobs();
         Location at = mob.getLocation();
         double radius = options.radius();
-        // On Folia, what is too far belongs to another thread.
-        if (!Bukkit.isOwnedByCurrentRegion(at, (int) Math.ceil(radius / 16))) {
-            return false;
-        }
         LivingEntity closest = null;
         double best = Double.MAX_VALUE;
         for (Entity near : at.getWorld().getNearbyEntities(at, radius, radius, radius,

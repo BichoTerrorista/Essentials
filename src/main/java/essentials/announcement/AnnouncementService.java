@@ -12,7 +12,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.title.Title;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -58,13 +57,7 @@ public final class AnnouncementService {
         Announcement next = this.queue.next(current.announcements(), current.random());
         TagResolver count = Placeholder.unparsed("online", String.valueOf(online.size()));
         for (Player player : online) {
-            // On the player's own thread, which is only another one on Folia: the placeholders of other
-            // plugins read the player.
-            if (Bukkit.isOwnedByCurrentRegion(player)) {
-                deliver(player, next, count);
-            } else {
-                player.getScheduler().run(this.plugin, task -> deliver(player, next, count), null);
-            }
+            deliver(player, next, count);
         }
     }
 

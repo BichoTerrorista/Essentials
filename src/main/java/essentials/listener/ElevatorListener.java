@@ -48,7 +48,6 @@ public final class ElevatorListener implements Listener {
 
     private final Plugin plugin;
     private final Supplier<GeneralSettings> settings;
-    // Concurrent: on Folia each region has its own thread.
     private final Map<UUID, Shown> bars = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastTrips = new ConcurrentHashMap<>();
 

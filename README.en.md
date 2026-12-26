@@ -45,8 +45,7 @@ No other plugin is required. When installed, Essentials makes use of:
 | Vault | money lost on death, and groups with other plugins |
 | WorldGuard | regions where flying is not allowed |
 
-> [!NOTE]
-> On Folia the plugin starts, but the tab and the scoreboard do not work, and it has had little testing there.
+Folia is not supported.
 
 ## 📦 Installation
 

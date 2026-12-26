@@ -21,7 +21,6 @@ messages:
   usage: "&cUse: /{command} <player>"
   player-offline: "&cThe player {player} is not online."
   yourself: "&cYou cannot open your own inventory."
-  too-far: "&cThat player is too far away to open the inventory."
   title: "Inventory: {player}"
   info-title: "&6Information"
   info-player: "&7Player: &f{player}"

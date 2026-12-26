@@ -45,8 +45,7 @@ Nenhum outro plugin é obrigatório. Se estiverem instalados, o Essentials aprov
 | Vault | desconto de money ao morrer e grupos, com outros plugins |
 | WorldGuard | regiões onde não se pode voar |
 
-> [!NOTE]
-> No Folia o plugin liga, mas o tab e o scoreboard não funcionam, e ele ainda foi pouco testado lá.
+O Folia não é compatível.
 
 ## 📦 Instalação
 

@@ -21,7 +21,6 @@ mensagens:
   uso: "&cUtilize: /{comando} <jogador>"
   jogador-offline: "&cO jogador {player} não está online."
   voce-mesmo: "&cVocê não pode abrir o próprio inventário."
-  muito-longe: "&cEsse jogador está longe demais para abrir o inventário."
   titulo: "Inventário: {player}"
   info-titulo: "&6Informações"
   info-jogador: "&7Jogador: &f{player}"

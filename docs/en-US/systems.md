@@ -12,7 +12,6 @@ permission `group.<name>` is used; whoever has none uses `_DEFAULT_`. The order 
 
 `systems/scoreboard.yml` is the sidebar: the `worlds` section uses the name of the world as the key, with its own `title` and `lines` (15 at most).
 A world that is not listed uses `default`. If another plugin (such as TAB) also handles the list or the scoreboard, turn one of the two off.
-It does not work on servers without per-player scoreboards (Folia).
 
 ## Automatic announcements
 
